@@ -122,7 +122,7 @@ namespace Tools.UI.Card
                 return;
 
             Hand.SelectCard(this);
-            if (Hand.Cards.Contains(this))
+            if (Hand.Cards.Contains(this) && Hand.SelectedCard == this)
             {
                 Fsm.Select();
             }

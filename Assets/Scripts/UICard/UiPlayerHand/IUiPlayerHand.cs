@@ -6,6 +6,7 @@ namespace Tools.UI.Card
     public interface IUiPlayerHand : IUiCardPile
     {
         List<IUiCard> Cards { get; }
+        IUiCard SelectedCard { get; }
         Action<IUiCard> OnCardPlayed { get; set; }
         Action<IUiCard> OnCardSelected { get; set; }
         void PlaySelected();

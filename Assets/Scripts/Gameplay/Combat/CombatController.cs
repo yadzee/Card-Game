@@ -21,6 +21,7 @@ namespace Gameplay.Combat
         [SerializeField] private RumCup rumCup;
         [SerializeField] private PlayerHandUI playerHandUI;
         [SerializeField] private EnemyIntentUI enemyIntentUI;
+        [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
@@ -149,6 +150,8 @@ namespace Gameplay.Combat
                 yield break;
 
             player.ResetEnergy();
+            energyUI.PlayTurnStartAnimation();
+            
             player.ResetBlock();
 
             deck.DrawCards(5);
@@ -265,6 +268,8 @@ namespace Gameplay.Combat
                     rumCup.RegisterCardPlayed();
                     return true;
                 }
+
+                energyUI?.PlayInsufficientEnergyFeedback();
             }
 
             return false;

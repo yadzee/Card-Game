@@ -64,6 +64,10 @@ namespace UI
             {
                 _playerHand.PlayCard(uiCard);
             }
+            else
+            {
+                _playerHand.UnselectCard(uiCard);
+            }
         }
         
         private void HandleCombatEnded(CombatState state)

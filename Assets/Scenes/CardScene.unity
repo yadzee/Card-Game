@@ -1203,7 +1203,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnergyUI
   energyText: {fileID: 1247636456}
+  energyIcon: {fileID: 1781990735}
   player: {fileID: 707346249}
+  animationDuration: 0.2
+  scaleMultiplier: 1.12
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  restoreExpandDuration: 0.3
+  restoreReturnDuration: 0.5
+  restoreScaleMultiplier: 1.2
+  glowPeakPower: 1
+  glowFadeDuration: 0.7
 --- !u!4 &222629505
 Transform:
   m_ObjectHideFlags: 0
@@ -2473,6 +2482,7 @@ MonoBehaviour:
   rumCup: {fileID: 989364073}
   playerHandUI: {fileID: 1112883159}
   enemyIntentUI: {fileID: 910000009}
+  energyUI: {fileID: 222629504}
   turnNotificationUI: {fileID: 1314185624}
   rewardController: {fileID: 1554128846}
   enemyAnimationController: {fileID: 1201599790}
@@ -4860,7 +4870,7 @@ MonoBehaviour:
   m_text: 3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: dcbdfffa867aeba45b1502ca25f6d681, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
