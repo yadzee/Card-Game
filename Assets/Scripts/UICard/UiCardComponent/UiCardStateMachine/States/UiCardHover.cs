@@ -19,7 +19,10 @@ namespace Tools.UI.Card
         void OnPointerExit(PointerEventData obj)
         {
             if (Fsm.IsCurrent(this))
+            {
                 Handler.Enable();
+                Handler.Hand?.NotifyPileChange();
+            }
         }
 
         void OnPointerDown(PointerEventData eventData)

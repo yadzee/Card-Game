@@ -24,15 +24,7 @@ namespace Tools.UI.Card
             Handler.Input.OnPointerDown += OnPointerDown;
             Handler.Input.OnPointerEnter += OnPointerEnter;
 
-            if (Handler.Movement.IsOperating)
-            {
-                DisableCollision();
-                Handler.Movement.OnFinishMotion += Enable;
-            }
-            else
-            {
-                Enable();
-            }
+            Enable();
 
             MakeRenderNormal();
             Handler.ScaleTo(DefaultSize, Parameters.ScaleSpeed);
@@ -42,7 +34,6 @@ namespace Tools.UI.Card
         {
             Handler.Input.OnPointerDown -= OnPointerDown;
             Handler.Input.OnPointerEnter -= OnPointerEnter;
-            Handler.Movement.OnFinishMotion -= Enable;
         }
 
         //--------------------------------------------------------------------------------------------------------------
