@@ -111,6 +111,47 @@ namespace Gameplay.Combat
                     }
                 }
             }
+            
+            // Тест: полный блок — атака 8 полностью поглощается
+            if (Input.GetKeyDown(KeyCode.F2))
+            {
+                player.ResetBlock();
+                player.GainBlock(8);
+                Debug.Log("[DAMAGE TEST] Player block set to 8");
+            }
+
+// Тест: смешанный урон — 5 блока и 3 HP
+            if (Input.GetKeyDown(KeyCode.F3))
+            {
+                player.ResetBlock();
+                player.GainBlock(5);
+                Debug.Log("[DAMAGE TEST] Player block set to 5");
+            }
+
+// Тест: чистый урон по HP
+            if (Input.GetKeyDown(KeyCode.F4))
+            {
+                player.ResetBlock();
+                Debug.Log("[DAMAGE TEST] Player block set to 0");
+            }
+            
+            if (Input.GetKeyDown(KeyCode.F5))
+            {
+                enemy.Block = 5;
+                enemy.TakeDamage(5, player.transform);
+            }
+
+            if (Input.GetKeyDown(KeyCode.F6))
+            {
+                enemy.ResetBlock();
+                enemy.TakeDamage(5, player.transform);
+            }
+
+            if (Input.GetKeyDown(KeyCode.F7))
+            {
+                enemy.Block = 5;
+                enemy.TakeDamage(8, player.transform);
+            }
         }
 
 

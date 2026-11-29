@@ -145,6 +145,10 @@ namespace Gameplay.Characters
                 actualHealthDamage,
                 attacker
             );
+            
+            Debug.Log(
+                $"[DAMAGE TEST] Player | Block: {result.BlockDamage} | HP: {result.HealthDamage}"
+            );
 
             if (actualBlockDamage > 0 || actualHealthDamage > 0)
                 OnDamageReceived?.Invoke(result);
