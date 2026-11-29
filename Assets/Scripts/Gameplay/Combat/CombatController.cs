@@ -26,6 +26,9 @@ namespace Gameplay.Combat
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
         [SerializeField] private PlayerAnimationController playerAnimationController;
+        
+        [Header("Turn Settings")]
+        [SerializeField] private float enemyTurnEndDelay = 1f;
 
         private CombatState _combatState;
         public event Action<CombatState> OnCombatEnded;
@@ -264,7 +267,10 @@ namespace Gameplay.Combat
 
             Debug.Log("Enemy turn End");
 
-            // После действия врага начинаем ход игрока.
+            // Пауза после завершения действий врага.
+            yield return new WaitForSeconds(enemyTurnEndDelay);
+
+            // Начинаем ход игрока.
             yield return StartCoroutine(PlayerTurn());
         }
         
