@@ -72,6 +72,7 @@ namespace Gameplay.Characters
         public event Action<EnemyIntent, int> OnIntentChanged;
         public event Action<int> OnVulnerableChanged;
         public event Action<int> OnBlockChanged;
+        public event Action<DamageResult> OnDamageReceived;
 
         public abstract int CalculateAttackDamage();
 
@@ -84,14 +85,17 @@ namespace Gameplay.Characters
         }
 
 
-        public void TakeDamage(int damage)
+        public DamageResult TakeDamage(int damage, Transform attacker = null)
         {
             Debug.Log($"Enemy TakeDamage: damage={damage}, block={Block}, health={CurrentHealth}");
 
+            damage = Mathf.Max(0, damage);
+
             if (Vulnerable > 0)
-            {
                 damage = Mathf.FloorToInt(damage * 1.5f);
-            }
+
+            int healthBeforeDamage = CurrentHealth;
+            int blockBeforeDamage = Block;
 
             int blockedDamage = Mathf.Min(Block, damage);
             Block -= blockedDamage;
@@ -99,10 +103,24 @@ namespace Gameplay.Characters
             int currentDamage = damage - blockedDamage;
             CurrentHealth -= currentDamage;
 
+            int actualBlockDamage = blockBeforeDamage - Block;
+            int actualHealthDamage = healthBeforeDamage - CurrentHealth;
+
             Debug.Log($"Enemy HP: {CurrentHealth}");
-            Debug.Log($"Enemy has taken {currentDamage} damage");
+            Debug.Log($"Enemy has taken {actualHealthDamage} damage");
+
+            DamageResult result = new DamageResult(
+                actualBlockDamage,
+                actualHealthDamage,
+                attacker
+            );
+
+            if (actualBlockDamage > 0 || actualHealthDamage > 0)
+                OnDamageReceived?.Invoke(result);
 
             CheckHealth();
+
+            return result;
         }
         
         public void ResetBlock()

@@ -203,7 +203,7 @@ namespace Gameplay.Combat
                     yield return StartCoroutine(
                         enemyAnimationController.PlayAttackAnimation(
                             player.transform,
-                            () => player.TakeDamage(action.Value)
+                            () => player.TakeDamage(action.Value, enemy.transform)
                         )
                     );
 

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 728bc6d5be3dd554bb507ecbd9338553, type: 3}
   m_Name: UiCardParameters
   m_EditorClassIdentifier: 
-  disabledAlpha: 0.49094015
+  disabledAlpha: 0.809
   hoverHeight: 0.27177078
   hoverRotation: 0
   hoverScale: 1.2129705
@@ -22,7 +22,7 @@ MonoBehaviour:
   bentAngle: 13.715392
   rotationSpeed: 83.17751
   rotationSpeedP2: 862.35284
-  movementSpeed: 4
+  movementSpeed: 6.5
   scaleSpeed: 14.183337
   startSizeWhenDraw: 0.05
   discardedSize: 0.4

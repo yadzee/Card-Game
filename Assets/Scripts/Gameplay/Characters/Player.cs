@@ -1,4 +1,5 @@
 using System;
+using Gameplay.Combat;
 using UnityEngine;
 
 namespace Gameplay.Characters
@@ -63,6 +64,7 @@ namespace Gameplay.Characters
         public event Action OnDeath;
         public event Action<int> OnBlockChanged;
         public event Action<int> OnHealthDamageTaken;
+        public event Action<DamageResult> OnDamageReceived;
         
 
 
@@ -109,25 +111,28 @@ namespace Gameplay.Characters
             }
         }
 
-        public void TakeDamage(int damage)
+        public DamageResult TakeDamage(int damage, Transform attacker = null)
         {
             if (_isDead)
-                return;
+                return default;
+
+            damage = Mathf.Max(0, damage);
 
             int healthBeforeDamage = CurrentHealth;
+            int blockBeforeDamage = Block;
 
-            int currentDamage = Mathf.Max(0, damage - Block);
+            int blockedDamage = Mathf.Min(Block, damage);
+            Block -= blockedDamage;
 
-            Block -= damage;
+            int currentDamage = damage - blockedDamage;
+            CurrentHealth -= currentDamage;
 
-            if (currentDamage > 0)
+            int actualBlockDamage = blockBeforeDamage - Block;
+            int actualHealthDamage = healthBeforeDamage - CurrentHealth;
+
+            if (actualHealthDamage > 0)
             {
-                CurrentHealth -= currentDamage;
-
-                int actualHealthDamage = healthBeforeDamage - CurrentHealth;
-
                 OnHealthDamageTaken?.Invoke(actualHealthDamage);
-
                 Debug.Log("Player HP: " + CurrentHealth);
             }
             else
@@ -135,8 +140,20 @@ namespace Gameplay.Characters
                 Debug.Log("Blocked");
             }
 
+            DamageResult result = new DamageResult(
+                actualBlockDamage,
+                actualHealthDamage,
+                attacker
+            );
+
+            if (actualBlockDamage > 0 || actualHealthDamage > 0)
+                OnDamageReceived?.Invoke(result);
+
             CheckHealth();
+
+            return result;
         }
+        
         private void CheckHealth()
         {
             if (CurrentHealth <= 0 && !_isDead)

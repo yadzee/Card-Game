@@ -1205,14 +1205,18 @@ MonoBehaviour:
   energyText: {fileID: 1247636456}
   energyIcon: {fileID: 1781990735}
   player: {fileID: 707346249}
-  animationDuration: 0.2
-  scaleMultiplier: 1.12
+  animationDuration: 0.16
+  scaleMultiplier: 1.13
   flashColor: {r: 1, g: 1, b: 1, a: 1}
-  restoreExpandDuration: 0.3
+  restoreExpandDuration: 0.2
   restoreReturnDuration: 0.5
   restoreScaleMultiplier: 1.2
   glowPeakPower: 1
   glowFadeDuration: 0.7
+  insufficientEnergyDuration: 0.35
+  wiggleDistance: 8
+  wiggleCycles: 3
+  insufficientEnergyColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!4 &222629505
 Transform:
   m_ObjectHideFlags: 0

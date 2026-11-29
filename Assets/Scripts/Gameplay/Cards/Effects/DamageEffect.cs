@@ -10,12 +10,15 @@ namespace Gameplay.Cards.Effects
 
         public override void Execute(Player player, Enemy enemy)
         {
-            enemy.TakeDamage(damage);
+            enemy.TakeDamage(damage, player.transform);
         }
 
         public void ExecuteMultiplier(Player player, Enemy enemy, float multiplier)
         {
-            enemy.TakeDamage(Mathf.FloorToInt(damage * multiplier));
+            enemy.TakeDamage(
+                Mathf.FloorToInt(damage * multiplier),
+                player.transform
+            );
         }
     }
 }
