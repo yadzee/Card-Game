@@ -5,6 +5,7 @@ using Gameplay.Combat;
 using Gameplay.Rewards;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace UI
@@ -27,6 +28,9 @@ namespace UI
         [SerializeField] private List<RewardOption> rewardOptions = new List<RewardOption>();
         [SerializeField] private Button skipButton;
 
+        private readonly List<UnityAction> _rewardOptionListeners =
+            new List<UnityAction>();
+
         private void Awake()
         {
             combatController.OnCombatEnded += HandleCombatEnded;
@@ -36,7 +40,9 @@ namespace UI
             for (int i = 0; i < rewardOptions.Count; i++)
             {
                 int index = i;
-                rewardOptions[i].button.onClick.AddListener(() => SelectReward(index));
+                UnityAction listener = () => SelectReward(index);
+                _rewardOptionListeners.Add(listener);
+                rewardOptions[i].button.onClick.AddListener(listener);
             }
 
             panelRoot.SetActive(false);
@@ -106,7 +112,19 @@ namespace UI
 
         private void OnDestroy()
         {
-            combatController.OnCombatEnded -= HandleCombatEnded;
+            if (combatController != null)
+                combatController.OnCombatEnded -= HandleCombatEnded;
+
+            if (skipButton != null)
+                skipButton.onClick.RemoveListener(SkipRewards);
+
+            for (int i = 0; i < _rewardOptionListeners.Count; i++)
+            {
+                if (i < rewardOptions.Count && rewardOptions[i].button != null)
+                    rewardOptions[i].button.onClick.RemoveListener(
+                        _rewardOptionListeners[i]
+                    );
+            }
         }
     }
 }

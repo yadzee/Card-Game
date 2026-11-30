@@ -34,7 +34,7 @@ namespace Gameplay.Rewards
 
         private void OnDestroy()
         {
-            if (_mouseInput != null)
+            if (_mouseInput is UnityEngine.Object inputObject && inputObject != null)
                 _mouseInput.OnPointerClick -= HandlePointerClick;
         }
     }

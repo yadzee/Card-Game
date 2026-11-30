@@ -44,6 +44,22 @@ namespace Gameplay.Combat
 
         }
 
+        private void OnDestroy()
+        {
+            if (player != null)
+            {
+                player.OnDeath -= HandlePlayerDeath;
+                player.OnHealthDamageTaken -= HandlePlayerHealthDamageTaken;
+                player.OnDamageReceived -= HandlePlayerDamageReceived;
+            }
+
+            if (enemy != null)
+            {
+                enemy.OnDeath -= HandleEnemyDeath;
+                enemy.OnDamageReceived -= HandleEnemyDamageReceived;
+            }
+        }
+
         private void Start()
         {
             _combatState = CombatState.InProgress;

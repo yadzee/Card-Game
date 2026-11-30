@@ -19,6 +19,12 @@ namespace Tools.UI.Card
             PlayerHand.OnPileChanged += Sort;
         }
 
+        void OnDestroy()
+        {
+            if (PlayerHand is UnityEngine.Object handObject && handObject != null)
+                PlayerHand.OnPileChanged -= Sort;
+        }
+
         //--------------------------------------------------------------------------------------------------------------
 
         public void Sort(IUiCard[] cards)

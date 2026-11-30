@@ -48,7 +48,8 @@ namespace UI
 
         private void OnEnable()
         {
-            enemy.OnIntentChanged += HandleIntentChanged;
+            if (enemy != null)
+                enemy.OnIntentChanged += HandleIntentChanged;
         }
 
         private void Start()
@@ -159,7 +160,8 @@ namespace UI
 
         private void OnDisable()
         {
-            enemy.OnIntentChanged -= HandleIntentChanged;
+            if (enemy != null)
+                enemy.OnIntentChanged -= HandleIntentChanged;
         }
     }
 }

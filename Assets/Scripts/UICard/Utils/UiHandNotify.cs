@@ -8,20 +8,43 @@ namespace Tools.UI.Card
     /// </summary>
     public class UiHandNotify : MonoBehaviour
     {
+        private UiPlayerHand[] _cardHands;
+        private Button _button;
+        private Slider _slider;
+
         void Awake()
         {
-            var cardHands = FindObjectsOfType<UiPlayerHand>();
-            var button = GetComponentInChildren<Button>();
-            var slider = GetComponentInChildren<Slider>();
+            _cardHands = FindObjectsOfType<UiPlayerHand>();
+            _button = GetComponentInChildren<Button>();
+            _slider = GetComponentInChildren<Slider>();
 
-            foreach (var hand in cardHands)
+            if (_button != null)
+                _button.onClick.AddListener(NotifyHandsFromButton);
+
+            if (_slider != null)
+                _slider.onValueChanged.AddListener(NotifyHandsFromSlider);
+        }
+
+        private void NotifyHands()
+        {
+            foreach (var hand in _cardHands)
             {
-                if (button)
-                    button.onClick.AddListener(hand.NotifyPileChange);
-
-                if (slider)
-                    slider.onValueChanged.AddListener(afloat => { hand.NotifyPileChange(); });
+                if (hand != null)
+                    hand.NotifyPileChange();
             }
+        }
+
+        private void NotifyHandsFromButton() => NotifyHands();
+
+        private void NotifyHandsFromSlider(float value) => NotifyHands();
+
+        private void OnDestroy()
+        {
+            if (_button != null)
+                _button.onClick.RemoveListener(NotifyHandsFromButton);
+
+            if (_slider != null)
+                _slider.onValueChanged.RemoveListener(NotifyHandsFromSlider);
         }
     }
 }

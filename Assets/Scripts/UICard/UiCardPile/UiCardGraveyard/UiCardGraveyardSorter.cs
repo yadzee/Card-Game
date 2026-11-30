@@ -21,6 +21,15 @@ namespace Tools.UI.Card
             CardGraveyard.OnPileChanged += Sort;
         }
 
+        void OnDestroy()
+        {
+            if (CardGraveyard is UnityEngine.Object graveyardObject &&
+                graveyardObject != null)
+            {
+                CardGraveyard.OnPileChanged -= Sort;
+            }
+        }
+
         //--------------------------------------------------------------------------------------------------------------
 
         public void Sort(IUiCard[] cards)

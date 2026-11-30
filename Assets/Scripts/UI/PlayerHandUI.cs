@@ -82,8 +82,11 @@ namespace UI
         
         private void OnDestroy()
         {
-            _playerHand.OnCardSelected -= HandleCardSelected;
-            combatController.OnCombatEnded -= HandleCombatEnded;
+            if (_playerHand is UnityEngine.Object handObject && handObject != null)
+                _playerHand.OnCardSelected -= HandleCardSelected;
+
+            if (combatController != null)
+                combatController.OnCombatEnded -= HandleCombatEnded;
         }
         
     }

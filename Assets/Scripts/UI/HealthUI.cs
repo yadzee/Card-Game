@@ -25,8 +25,11 @@ namespace UI
 
         private void OnEnable()
         {
-            player.OnHealthChanged += HandleHealthChanged;
-            player.OnBlockChanged += HandleBlockChanged;
+            if (player != null)
+            {
+                player.OnHealthChanged += HandleHealthChanged;
+                player.OnBlockChanged += HandleBlockChanged;
+            }
         }
 
         private void Start()
@@ -57,8 +60,11 @@ namespace UI
 
         private void OnDisable()
         {
-            player.OnHealthChanged -= HandleHealthChanged;
-            player.OnBlockChanged -= HandleBlockChanged;
+            if (player != null)
+            {
+                player.OnHealthChanged -= HandleHealthChanged;
+                player.OnBlockChanged -= HandleBlockChanged;
+            }
         }
     }
 }

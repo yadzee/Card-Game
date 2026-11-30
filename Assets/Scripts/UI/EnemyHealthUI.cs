@@ -25,8 +25,11 @@ namespace UI
 
         private void OnEnable()
         {
-            enemy.OnHealthChanged += HandleHealthChanged;
-            enemy.OnBlockChanged += HandleBlockChanged;
+            if (enemy != null)
+            {
+                enemy.OnHealthChanged += HandleHealthChanged;
+                enemy.OnBlockChanged += HandleBlockChanged;
+            }
         }
 
         private void Start()
@@ -57,8 +60,11 @@ namespace UI
 
         private void OnDisable()
         {
-            enemy.OnHealthChanged -= HandleHealthChanged;
-            enemy.OnBlockChanged -= HandleBlockChanged;
+            if (enemy != null)
+            {
+                enemy.OnHealthChanged -= HandleHealthChanged;
+                enemy.OnBlockChanged -= HandleBlockChanged;
+            }
         }
     }
 }

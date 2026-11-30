@@ -29,14 +29,20 @@ namespace UI
 
         private void OnEnable()
         {
-            player.OnDamageReceived += HandlePlayerDamageReceived;
-            enemy.OnDamageReceived += HandleEnemyDamageReceived;
+            if (player != null)
+                player.OnDamageReceived += HandlePlayerDamageReceived;
+
+            if (enemy != null)
+                enemy.OnDamageReceived += HandleEnemyDamageReceived;
         }
 
         private void OnDisable()
         {
-            player.OnDamageReceived -= HandlePlayerDamageReceived;
-            enemy.OnDamageReceived -= HandleEnemyDamageReceived;
+            if (player != null)
+                player.OnDamageReceived -= HandlePlayerDamageReceived;
+
+            if (enemy != null)
+                enemy.OnDamageReceived -= HandleEnemyDamageReceived;
         }
 
         private void HandlePlayerDamageReceived(DamageResult result)

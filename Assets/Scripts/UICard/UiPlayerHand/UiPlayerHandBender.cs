@@ -21,6 +21,12 @@ namespace Tools.UI.Card
             PlayerHand.OnPileChanged += Bend;
         }
 
+        void OnDestroy()
+        {
+            if (PlayerHand is UnityEngine.Object handObject && handObject != null)
+                PlayerHand.OnPileChanged -= Bend;
+        }
+
         #endregion
 
         //--------------------------------------------------------------------------------------------------------------

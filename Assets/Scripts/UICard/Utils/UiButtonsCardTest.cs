@@ -14,6 +14,12 @@ namespace Tools.UI.Card
             CardSelector.OnPileChanged += CardSelector_OnHandChanged;
         }
 
+        protected virtual void OnDestroy()
+        {
+            if (CardSelector != null)
+                CardSelector.OnPileChanged -= CardSelector_OnHandChanged;
+        }
+
         protected virtual void CardSelector_OnHandChanged(IUiCard[] cards)
         {
         }

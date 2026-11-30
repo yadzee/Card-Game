@@ -19,6 +19,12 @@ namespace Tools.UI.Card
             Input.OnPointerClick += PlayRandom;
         }
 
+        void OnDestroy()
+        {
+            if (Input is UnityEngine.Object inputObject && inputObject != null)
+                Input.OnPointerClick -= PlayRandom;
+        }
+
         void PlayRandom(PointerEventData obj) => Utils.PlayCard();
     }
 }

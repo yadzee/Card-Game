@@ -16,6 +16,12 @@ namespace Tools.UI.Card
             Input.OnPointerClick += DrawCard;
         }
 
+        void OnDestroy()
+        {
+            if (Input is UnityEngine.Object inputObject && inputObject != null)
+                Input.OnPointerClick -= DrawCard;
+        }
+
         void DrawCard(PointerEventData obj) => CardDrawer.DrawCard();
     }
 }

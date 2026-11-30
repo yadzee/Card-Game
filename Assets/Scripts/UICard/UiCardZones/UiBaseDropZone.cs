@@ -19,6 +19,12 @@ namespace Tools.UI.Card
             Input.OnPointerUp += OnPointerUp;
         }
 
+        protected virtual void OnDestroy()
+        {
+            if (Input is UnityEngine.Object inputObject && inputObject != null)
+                Input.OnPointerUp -= OnPointerUp;
+        }
+
         protected virtual void OnPointerUp(PointerEventData eventData)
         {
         }

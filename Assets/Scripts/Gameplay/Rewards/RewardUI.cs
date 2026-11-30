@@ -48,6 +48,8 @@ namespace Gameplay.Rewards
         {
             if (combatController != null)
                 combatController.OnCombatEnded -= HandleCombatEnded;
+
+            UnsubscribeRewardSelectors();
         }
 
         public void ShowRewards()
@@ -136,6 +138,8 @@ namespace Gameplay.Rewards
             if (cardSlots == null)
                 return;
 
+            UnsubscribeRewardSelectors();
+
             foreach (Transform slot in cardSlots)
             {
                 if (slot == null)
@@ -144,6 +148,26 @@ namespace Gameplay.Rewards
                 foreach (Transform child in slot)
                 {
                     Destroy(child.gameObject);
+                }
+            }
+        }
+
+        private void UnsubscribeRewardSelectors()
+        {
+            if (cardSlots == null)
+                return;
+
+            foreach (Transform slot in cardSlots)
+            {
+                if (slot == null)
+                    continue;
+
+                foreach (Transform child in slot)
+                {
+                    RewardCardSelector selector =
+                        child.GetComponent<RewardCardSelector>();
+                    if (selector != null)
+                        selector.OnSelected -= HandleRewardSelected;
                 }
             }
         }

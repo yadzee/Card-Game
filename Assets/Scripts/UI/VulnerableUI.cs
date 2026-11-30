@@ -13,7 +13,8 @@ namespace UI
 
         private void OnEnable()
         {
-            enemy.OnVulnerableChanged += HandleVulnerableChanged;
+            if (enemy != null)
+                enemy.OnVulnerableChanged += HandleVulnerableChanged;
         }
 
         private void Start()
@@ -33,7 +34,8 @@ namespace UI
 
         private void OnDisable()
         {
-            enemy.OnVulnerableChanged -= HandleVulnerableChanged;
+            if (enemy != null)
+                enemy.OnVulnerableChanged -= HandleVulnerableChanged;
         }
     }
 }
