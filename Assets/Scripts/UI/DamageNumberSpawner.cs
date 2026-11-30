@@ -1,6 +1,7 @@
 using Gameplay.Characters;
 using Gameplay.Combat;
 using UnityEngine;
+using Gameplay.Animation;
 
 namespace UI
 {
@@ -14,6 +15,7 @@ namespace UI
         [SerializeField] private DamageNumber damageNumberPrefab;
         [SerializeField] private Canvas targetCanvas;
         [SerializeField] private Camera worldCamera;
+        [SerializeField] private SlashEffect slashEffectPrefab;
 
         [Header("Spawn Settings")]
         [SerializeField] private float spawnHeightOffset = 0.25f;
@@ -42,7 +44,8 @@ namespace UI
             SpawnDamageNumbers(
                 playerVisual,
                 result,
-                Vector2.right
+                Vector2.right,
+                true
             );
         }
 
@@ -51,16 +54,30 @@ namespace UI
             SpawnDamageNumbers(
                 enemyVisual,
                 result,
-                Vector2.left
+                Vector2.left,
+                false
             );
         }
+        
+        private void SpawnSlashEffect(SpriteRenderer target, bool flipX)
+        {
+            SlashEffect slashEffect = Instantiate(
+                slashEffectPrefab,
+                target.bounds.center,
+                Quaternion.identity
+            );
 
+            slashEffect.GetComponent<SpriteRenderer>().flipX = flipX;
+        }
+        
         private void SpawnDamageNumbers(
             SpriteRenderer target,
             DamageResult result,
-            Vector2 movementDirection)
+            Vector2 movementDirection,
+            bool flipSlash)
         {
             Bounds bounds = target.bounds;
+            SpawnSlashEffect(target, flipSlash);
 
             // Красное число HP — над персонажем.
             Vector3 healthSpawnPosition = new Vector3(
@@ -111,6 +128,7 @@ namespace UI
                     movementDirection
                 );
             }
+            
         }        private void SpawnNumber(
             int amount,
             DamageNumberType type,
@@ -129,5 +147,6 @@ namespace UI
 
             damageNumber.Play(amount, type, direction);
         }
+        
     }
 }

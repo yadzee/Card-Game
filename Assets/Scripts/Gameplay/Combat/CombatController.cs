@@ -26,6 +26,7 @@ namespace Gameplay.Combat
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
         [SerializeField] private PlayerAnimationController playerAnimationController;
+        [SerializeField] private CameraShake cameraShake;
         
         [Header("Turn Settings")]
         [SerializeField] private float enemyTurnEndDelay = 1f;
@@ -38,6 +39,8 @@ namespace Gameplay.Combat
             player.OnDeath += HandlePlayerDeath;
             enemy.OnDeath += HandleEnemyDeath;
             player.OnHealthDamageTaken += HandlePlayerHealthDamageTaken;
+            enemy.OnDamageReceived += HandleEnemyDamageReceived;
+            player.OnDamageReceived += HandlePlayerDamageReceived;
 
         }
 
@@ -344,6 +347,17 @@ namespace Gameplay.Combat
             playerAnimationController.PlayHitReaction(
                 enemyAnimationController.transform
             );
+        }
+        
+        private void HandleEnemyDamageReceived(DamageResult result)
+        {
+            enemyAnimationController.PlayHitReaction();
+            cameraShake.Shake(CameraShake.ShakePreset.Light);
+        }
+
+        private void HandlePlayerDamageReceived(DamageResult result)
+        {
+            cameraShake.Shake(CameraShake.ShakePreset.Medium);
         }
        
     }

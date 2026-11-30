@@ -832,7 +832,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19ffbdea56f081a45a756d1c5acae338, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Animation.PlayerAnimationController
-  knockbackDistance: 0.3
+  knockbackDistance: 0.4
   knockbackDuration: 0.15
   returnDuration: 0.2
   knockbackCurve:
@@ -1320,6 +1320,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1461,6 +1462,27 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_MaxRayIntersections: 0
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7071f3847c0a8b4e85e7cac0d5a2b78, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Animation.CameraShake
+  light:
+    magnitude: 0.2
+    duration: 0.4
+  medium:
+    magnitude: 0.4
+    duration: 0.5
+  heavy:
+    magnitude: 0.18
+    duration: 0.35
 --- !u!1 &358088869
 GameObject:
   m_ObjectHideFlags: 0
@@ -2491,7 +2513,8 @@ MonoBehaviour:
   rewardController: {fileID: 1554128846}
   enemyAnimationController: {fileID: 1201599790}
   playerAnimationController: {fileID: 151074039}
-  enemyTurnEndDelay: 0.5
+  cameraShake: {fileID: 330585549}
+  enemyTurnEndDelay: 0.7
 --- !u!4 &594188330
 Transform:
   m_ObjectHideFlags: 0
@@ -2779,6 +2802,7 @@ MonoBehaviour:
   damageNumberPrefab: {fileID: 5412278572018028747}
   targetCanvas: {fileID: 683981468}
   worldCamera: {fileID: 330585545}
+  slashEffectPrefab: {fileID: 7995556791633637612, guid: b33e07590146d5144a89a4996edb0287, type: 3}
   spawnHeightOffset: 0.25
 --- !u!1 &700000000
 GameObject:
@@ -4714,6 +4738,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  hitShakeDuration: 1.05
+  hitShakeMagnitude: 0.24
+  hitShakeCycles: 5
 --- !u!1 &1205717956
 GameObject:
   m_ObjectHideFlags: 0
@@ -5361,6 +5388,111 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &1409103976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1409103979}
+  - component: {fileID: 1409103978}
+  - component: {fileID: 1409103977}
+  m_Layer: 0
+  m_Name: SlashEffectTester
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1409103977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409103976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7294dcf8957e90a40ae31a130f64a926, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Animation.SlashEffectTester
+  slashEffectPrefab: {fileID: 7995556791633637612, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+--- !u!212 &1409103978
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409103976}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 1}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 0
+  m_SpriteSortPoint: 0
+--- !u!4 &1409103979
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1409103976}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1427322358
 GameObject:
   m_ObjectHideFlags: 0
@@ -8131,6 +8263,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2140690981}
   m_CullTransparentMesh: 1
+--- !u!1001 &5138904067039492775
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 413.1881
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 254.23897
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3790201737956238224, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8991465629818525739, guid: b33e07590146d5144a89a4996edb0287, type: 3}
+      propertyPath: m_Name
+      value: SlashEffect
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b33e07590146d5144a89a4996edb0287, type: 3}
 --- !u!1001 &5412278572018028746
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8139,130 +8328,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: arcHeight
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: blockDistance
-      value: 120
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: blockDuration
-      value: 0.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: blockFadeStart
-      value: 0.01
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: blockRandomAngle
-      value: 40
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.size
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].time
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].time
-      value: 0.61956596
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].time
-      value: 0.9067383
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[3].time
-      value: 1.0392264
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].value
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].value
-      value: 1.0443817
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].value
-      value: 1.5403061
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[3].value
-      value: 1.2081949
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].inSlope
-      value: 1.6856667
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].inSlope
-      value: 1.7062945
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].inSlope
-      value: 1.7269225
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[3].inSlope
-      value: 0.6680456
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].outSlope
-      value: 1.6856667
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].inWeight
-      value: 0.33333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].outSlope
-      value: 1.7062945
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].inWeight
-      value: 0.33333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].outSlope
-      value: 1.7269225
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[3].inWeight
-      value: 0.269031
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[3].outSlope
-      value: 0.6680456
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].outWeight
-      value: 0.33333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].outWeight
-      value: 0.33333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].outWeight
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[0].tangentMode
-      value: 34
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[1].tangentMode
-      value: 34
-      objectReference: {fileID: 0}
-    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
-      propertyPath: movementCurve.m_Curve.Array.data[2].tangentMode
-      value: 34
-      objectReference: {fileID: 0}
     - target: {fileID: 3143030374456614208, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -8389,3 +8454,5 @@ SceneRoots:
   - {fileID: 1163451561}
   - {fileID: 1554128847}
   - {fileID: 5412278572018028746}
+  - {fileID: 5138904067039492775}
+  - {fileID: 1409103979}

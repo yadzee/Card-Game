@@ -18,6 +18,11 @@ namespace Gameplay.Animation
 
         [SerializeField] private AnimationCurve returnCurve =
             AnimationCurve.EaseInOut(1f, 1f, 0f, 0f);
+        
+        [Header("Hit Reaction")]
+        [SerializeField] private float hitShakeDuration = 0.2f;
+        [SerializeField] private float hitShakeMagnitude = 0.08f;
+        [SerializeField] private int hitShakeCycles = 3;
 
         public IEnumerator PlayAttackAnimation(
             Transform target,
@@ -86,6 +91,39 @@ namespace Gameplay.Animation
             }
 
             transform.localPosition = targetPosition;
+        }
+        
+        public void PlayHitReaction()
+        {
+            StartCoroutine(HitReaction());
+        }
+
+        private IEnumerator HitReaction()
+        {
+            Vector3 startPosition = transform.localPosition;
+            float elapsedTime = 0f;
+
+            while (elapsedTime < hitShakeDuration)
+            {
+                elapsedTime += Time.deltaTime;
+
+                float progress = Mathf.Clamp01(
+                    elapsedTime / hitShakeDuration
+                );
+
+                float shake = Mathf.Sin(
+                    progress * hitShakeCycles * Mathf.PI * 2f
+                );
+
+                float strength = hitShakeMagnitude * (1f - progress);
+
+                transform.localPosition = startPosition +
+                                          Vector3.right * shake * strength;
+
+                yield return null;
+            }
+
+            transform.localPosition = startPosition;
         }
     }
 }
