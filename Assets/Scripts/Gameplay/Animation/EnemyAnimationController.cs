@@ -6,6 +6,8 @@ namespace Gameplay.Animation
 {
     public class EnemyAnimationController : MonoBehaviour
     {
+        private SpriteRenderer spriteRenderer;
+        
         [Header("Attack Animation")]
         [SerializeField] private float forwardDuration = 0.3f;
         [SerializeField] private float impactPauseDuration = 0.15f;
@@ -23,6 +25,11 @@ namespace Gameplay.Animation
         [SerializeField] private float hitShakeDuration = 0.2f;
         [SerializeField] private float hitShakeMagnitude = 0.08f;
         [SerializeField] private int hitShakeCycles = 3;
+        
+        private void Awake()
+        {
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        }
 
         public IEnumerator PlayAttackAnimation(
             Transform target,
@@ -91,6 +98,37 @@ namespace Gameplay.Animation
             }
 
             transform.localPosition = targetPosition;
+        }
+        
+        public IEnumerator FadeOut(float duration)
+        {
+            Color startColor = spriteRenderer.color;
+
+            if (duration <= 0f)
+            {
+                startColor.a = 0f;
+                spriteRenderer.color = startColor;
+                yield break;
+            }
+
+            float elapsedTime = 0f;
+
+            while (elapsedTime < duration)
+            {
+                elapsedTime += Time.deltaTime;
+
+                float progress = Mathf.Clamp01(elapsedTime / duration);
+                Color currentColor = startColor;
+                currentColor.a = Mathf.Lerp(startColor.a, 0f, progress);
+
+                spriteRenderer.color = currentColor;
+
+                yield return null;
+            }
+
+            Color finalColor = spriteRenderer.color;
+            finalColor.a = 0f;
+            spriteRenderer.color = finalColor;
         }
         
         public void PlayHitReaction()

@@ -1481,8 +1481,8 @@ MonoBehaviour:
     magnitude: 0.4
     duration: 0.5
   heavy:
-    magnitude: 0.18
-    duration: 0.35
+    magnitude: 1
+    duration: 0.79
 --- !u!1 &358088869
 GameObject:
   m_ObjectHideFlags: 0
@@ -1614,11 +1614,11 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 19.8747, y: 19.8747, z: 19.8747}
+  m_LocalScale: {x: 19.874702, y: 19.874702, z: 19.874702}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 910000006}
-  m_Father: {fileID: 2065071533}
+  m_Father: {fileID: 2022871927}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
@@ -2508,6 +2508,7 @@ MonoBehaviour:
   rumCup: {fileID: 989364073}
   playerHandUI: {fileID: 1112883159}
   enemyIntentUI: {fileID: 910000009}
+  enemyHealthUI: {fileID: 1163451560}
   energyUI: {fileID: 222629504}
   turnNotificationUI: {fileID: 1314185624}
   rewardController: {fileID: 1554128846}
@@ -2515,6 +2516,21 @@ MonoBehaviour:
   playerAnimationController: {fileID: 151074039}
   cameraShake: {fileID: 330585549}
   enemyTurnEndDelay: 0.7
+  enemyStatusGroup: {fileID: 1341966853}
+  intentFade:
+    enabled: 1
+    delay: -0
+    duration: 0.4
+  healthFade:
+    enabled: 1
+    delay: 1
+    duration: 0.5
+  visualFade:
+    enabled: 1
+    delay: 1.1
+    duration: 0.9
+  useDeathCameraShake: 1
+  deathShakePreset: 2
 --- !u!4 &594188330
 Transform:
   m_ObjectHideFlags: 0
@@ -4476,6 +4492,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1163451561}
   - component: {fileID: 1163451560}
+  - component: {fileID: 1163451562}
   m_Layer: 0
   m_Name: EnemyHealthUI
   m_TagString: Untagged
@@ -4498,6 +4515,7 @@ MonoBehaviour:
   healthText: {fileID: 1955948087}
   enemy: {fileID: 1165564357}
   healthFill: {fileID: 1348883384}
+  canvasGroup: {fileID: 1427322362}
   blockIcon: {fileID: 2057736978}
   blockText: {fileID: 633451431}
   blockHealthColor: {r: 0.25, g: 0.65, b: 0.95, a: 1}
@@ -4516,6 +4534,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!225 &1163451562
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1163451559}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1165564353
 GameObject:
   m_ObjectHideFlags: 0
@@ -5313,6 +5343,55 @@ Material:
     - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &1341966851
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1341966852}
+  - component: {fileID: 1341966853}
+  m_Layer: 5
+  m_Name: EnemyStatusGroup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1341966852
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341966851}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1446556638}
+  m_Father: {fileID: 2022871927}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &1341966853
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341966851}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1348883383
 GameObject:
   m_ObjectHideFlags: 0
@@ -5503,6 +5582,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1427322359}
   - component: {fileID: 1427322361}
+  - component: {fileID: 1427322362}
   m_Layer: 5
   m_Name: EnemyHealthUI
   m_TagString: Untagged
@@ -5517,7 +5597,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1427322358}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -5527,7 +5607,7 @@ RectTransform:
   - {fileID: 1955948085}
   - {fileID: 2057736976}
   - {fileID: 633451433}
-  m_Father: {fileID: 2065071533}
+  m_Father: {fileID: 2022871927}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -5542,6 +5622,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1427322358}
   m_CullTransparentMesh: 1
+--- !u!225 &1427322362
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1427322358}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1429444066
 GameObject:
   m_ObjectHideFlags: 0
@@ -5689,13 +5781,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1446556637}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1651795969}
-  m_Father: {fileID: 2065071533}
+  m_Father: {fileID: 1341966852}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -7296,19 +7388,13 @@ PrefabInstance:
       addedObject: {fileID: 957197564}
     - targetCorrespondingSourceObject: {fileID: 6079006313439611555, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 367445048}
-    - targetCorrespondingSourceObject: {fileID: 6079006313439611555, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1427322359}
-    - targetCorrespondingSourceObject: {fileID: 6079006313439611555, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 715639618}
     - targetCorrespondingSourceObject: {fileID: 6079006313439611555, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 227229445}
     - targetCorrespondingSourceObject: {fileID: 6079006313439611555, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1446556638}
+      addedObject: {fileID: 2022871927}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c9682acea5399fa48b319aabcd38ed1c, type: 3}
 --- !u!1 &1781990733
@@ -7900,6 +7986,57 @@ Material:
     - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &2022871926
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2022871927}
+  - component: {fileID: 2022871928}
+  m_Layer: 5
+  m_Name: Enemy UI Group
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2022871927
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022871926}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1427322359}
+  - {fileID: 367445048}
+  - {fileID: 1341966852}
+  m_Father: {fileID: 2065071533}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &2022871928
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022871926}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2057736975
 GameObject:
   m_ObjectHideFlags: 0
@@ -8328,6 +8465,102 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].time
+      value: 0.7087175
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[2].time
+      value: 0.8138753
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].value
+      value: 0.65817904
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[2].value
+      value: 0.0031749913
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].time
+      value: 0.7087175
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].time
+      value: 0.8138753
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].value
+      value: 0.65817904
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].value
+      value: 0.0031749913
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].inSlope
+      value: -1.8550873
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[2].inSlope
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].inWeight
+      value: 0.04080572
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].outSlope
+      value: -1.8550873
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[2].outSlope
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].inSlope
+      value: -1.8550873
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].inSlope
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: blockFadeCurve.m_Curve.Array.data[1].outWeight
+      value: 0.6560197
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].inWeight
+      value: 0.04080572
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].outSlope
+      value: -1.8550873
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].inWeight
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].outSlope
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[1].outWeight
+      value: 0.6560197
+      objectReference: {fileID: 0}
+    - target: {fileID: 2368577007329137089, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
+      propertyPath: healthFadeCurve.m_Curve.Array.data[2].outWeight
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3143030374456614208, guid: 46890ebd538d9b84390e47dd0ec25c76, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

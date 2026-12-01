@@ -98,6 +98,11 @@ namespace UI
             yield return FadeTo(0f, fadeDuration);
         }
         
+        public IEnumerator FadeOut(float duration)
+        {
+            yield return FadeTo(0f, duration);
+        }
+        
         private IEnumerator FadeTo(float targetAlpha, float duration)
         {
             float startAlpha = canvasGroup.alpha;

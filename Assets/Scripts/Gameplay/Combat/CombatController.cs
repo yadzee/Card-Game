@@ -21,6 +21,7 @@ namespace Gameplay.Combat
         [SerializeField] private RumCup rumCup;
         [SerializeField] private PlayerHandUI playerHandUI;
         [SerializeField] private EnemyIntentUI enemyIntentUI;
+        [SerializeField] private EnemyHealthUI enemyHealthUI;
         [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
         [SerializeField] private RewardController rewardController;
@@ -28,8 +29,34 @@ namespace Gameplay.Combat
         [SerializeField] private PlayerAnimationController playerAnimationController;
         [SerializeField] private CameraShake cameraShake;
         
+        [Serializable]
+        private class DeathFadeSettings
+        {
+            public bool enabled = true;
+
+            [Min(0f)]
+            public float delay = 0f;
+
+            [Min(0f)]
+            public float duration = 0.25f;
+        }
+        
         [Header("Turn Settings")]
         [SerializeField] private float enemyTurnEndDelay = 1f;
+        
+        [Header("Enemy Death Sequence")]
+        [SerializeField] private CanvasGroup enemyStatusGroup;
+        [SerializeField] private DeathFadeSettings intentFade =
+            new DeathFadeSettings();
+        [SerializeField] private DeathFadeSettings healthFade =
+            new DeathFadeSettings { duration = 0.3f };
+        [SerializeField] private DeathFadeSettings visualFade =
+            new DeathFadeSettings { duration = 0.5f };
+
+        [Header("Death Camera Shake")]
+        [SerializeField] private bool useDeathCameraShake = true;
+        [SerializeField] private CameraShake.ShakePreset deathShakePreset =
+            CameraShake.ShakePreset.Heavy;
 
         private CombatState _combatState;
         public event Action<CombatState> OnCombatEnded;
@@ -341,6 +368,61 @@ namespace Gameplay.Combat
             return false;
         }
         
+        private IEnumerator EnemyDeathSequence()
+        {
+            // Статусы исчезают мгновенно.
+            enemyStatusGroup.alpha = 0f;
+            enemyStatusGroup.interactable = false;
+            enemyStatusGroup.blocksRaycasts = false;
+
+            // Меняем отображение здоровья.
+            enemyHealthUI.ShowDeadHealth();
+
+            // Фаза 1: намерение.
+            yield return StartCoroutine(
+                PlayDeathFadeStage(
+                    intentFade,
+                    () => enemyIntentUI.FadeOut(
+                        intentFade.enabled ? intentFade.duration : 0f
+                    )
+                )
+            );
+
+            // Фаза 2: здоровье и блок.
+            yield return StartCoroutine(
+                PlayDeathFadeStage(
+                    healthFade,
+                    () => enemyHealthUI.FadeOut(
+                        healthFade.enabled ? healthFade.duration : 0f
+                    )
+                )
+            );
+
+            // Фаза 3: сам противник.
+            yield return StartCoroutine(
+                PlayDeathFadeStage(
+                    visualFade,
+                    () => enemyAnimationController.FadeOut(
+                        visualFade.enabled ? visualFade.duration : 0f
+                    )
+                )
+            );
+
+            // Только теперь генерируем и показываем награды.
+            rewardController.GenerateRewards();
+            OnCombatEnded?.Invoke(CombatState.Victory);
+        }
+        
+        private IEnumerator PlayDeathFadeStage(
+            DeathFadeSettings settings,
+            Func<IEnumerator> fadeRoutine)
+        {
+            if (settings.enabled && settings.delay > 0f)
+                yield return new WaitForSeconds(settings.delay);
+
+            yield return StartCoroutine(fadeRoutine());
+        }
+        
         private void HandlePlayerDeath()
         {
             _combatState = CombatState.Defeat;
@@ -350,12 +432,18 @@ namespace Gameplay.Combat
         
         private void HandleEnemyDeath()
         {
+            if (_combatState != CombatState.InProgress)
+                return;
+
             _combatState = CombatState.Victory;
             Debug.Log("COMBAT: Enemy died");
+            
+            if (useDeathCameraShake)
+            {
+                cameraShake.Shake(deathShakePreset);
+            }
 
-            rewardController.GenerateRewards();
-
-            OnCombatEnded?.Invoke(CombatState.Victory);
+            StartCoroutine(EnemyDeathSequence());
         }
         
         private void HandlePlayerHealthDamageTaken(int damage)

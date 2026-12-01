@@ -2,6 +2,7 @@ using Gameplay.Characters;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 namespace UI
 {
@@ -10,6 +11,7 @@ namespace UI
         [SerializeField] private TMP_Text healthText;
         [SerializeField] private Enemy enemy;
         [SerializeField] private Image healthFill;
+        [SerializeField] private CanvasGroup canvasGroup;
 
         [Header("Block UI")]
         [SerializeField] private Image blockIcon;
@@ -36,6 +38,36 @@ namespace UI
         {
             HandleHealthChanged(enemy.CurrentHealth);
             HandleBlockChanged(enemy.Block);
+        }
+        
+        public void ShowDeadHealth()
+        {
+            healthText.text = "— / —";
+        }
+        
+        public IEnumerator FadeOut(float duration)
+        {
+            float startAlpha = canvasGroup.alpha;
+
+            if (duration <= 0f)
+            {
+                canvasGroup.alpha = 0f;
+                yield break;
+            }
+
+            float elapsedTime = 0f;
+
+            while (elapsedTime < duration)
+            {
+                elapsedTime += Time.deltaTime;
+
+                float progress = Mathf.Clamp01(elapsedTime / duration);
+                canvasGroup.alpha = Mathf.Lerp(startAlpha, 0f, progress);
+
+                yield return null;
+            }
+
+            canvasGroup.alpha = 0f;
         }
 
         private void HandleHealthChanged(int currentHealth)
