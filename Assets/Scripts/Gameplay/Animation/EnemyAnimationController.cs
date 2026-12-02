@@ -131,29 +131,31 @@ namespace Gameplay.Animation
             spriteRenderer.color = finalColor;
         }
         
-        public void PlayHitReaction()
+        public void PlayHitReaction(float intensity = 1f)
         {
-            StartCoroutine(HitReaction());
+            StartCoroutine(HitReaction(intensity));
         }
 
-        private IEnumerator HitReaction()
+        private IEnumerator HitReaction(float intensity)
         {
             Vector3 startPosition = transform.localPosition;
             float elapsedTime = 0f;
 
-            while (elapsedTime < hitShakeDuration)
+            float duration = hitShakeDuration * intensity;
+            float magnitude = hitShakeMagnitude * intensity;
+            int cycles = Mathf.RoundToInt(hitShakeCycles * intensity);
+
+            while (elapsedTime < duration)
             {
                 elapsedTime += Time.deltaTime;
 
-                float progress = Mathf.Clamp01(
-                    elapsedTime / hitShakeDuration
-                );
+                float progress = Mathf.Clamp01(elapsedTime / duration);
 
                 float shake = Mathf.Sin(
-                    progress * hitShakeCycles * Mathf.PI * 2f
+                    progress * cycles * Mathf.PI * 2f
                 );
 
-                float strength = hitShakeMagnitude * (1f - progress);
+                float strength = magnitude * (1f - progress);
 
                 transform.localPosition = startPosition +
                                           Vector3.right * shake * strength;
@@ -163,5 +165,6 @@ namespace Gameplay.Animation
 
             transform.localPosition = startPosition;
         }
+        
     }
 }

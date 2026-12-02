@@ -17,9 +17,12 @@ namespace Gameplay.Combat
         private Turns _currentTurn;
         [SerializeField] private Player player;
         [SerializeField] private Enemy enemy;
+        [Tooltip("Optional scene reference. If empty, CombatController looks for the active object named EndTurnButton at startup.")]
+        [SerializeField] private GameObject endTurnButton;
         [SerializeField] private Deck.Deck deck;
         [SerializeField] private RumCup rumCup;
         [SerializeField] private PlayerHandUI playerHandUI;
+        [SerializeField] private DeckPilesVictoryExitAnimation deckPilesVictoryExitAnimation;
         [SerializeField] private EnemyIntentUI enemyIntentUI;
         [SerializeField] private EnemyHealthUI enemyHealthUI;
         [SerializeField] private EnergyUI energyUI;
@@ -63,6 +66,9 @@ namespace Gameplay.Combat
 
         private void Awake()
         {
+            if (endTurnButton == null)
+                endTurnButton = GameObject.Find("EndTurnButton");
+
             player.OnDeath += HandlePlayerDeath;
             enemy.OnDeath += HandleEnemyDeath;
             player.OnHealthDamageTaken += HandlePlayerHealthDamageTaken;
@@ -387,6 +393,9 @@ namespace Gameplay.Combat
                     )
                 )
             );
+            
+            enemyAnimationController.PlayHitReaction(1.5f);
+            yield return new WaitForSeconds(1.2f);
 
             // Фаза 2: здоровье и блок.
             yield return StartCoroutine(
@@ -407,6 +416,17 @@ namespace Gameplay.Combat
                     )
                 )
             );
+
+            // Интерфейс уходит параллельно; награды ждут завершения всех анимаций.
+            var handExit = StartCoroutine(playerHandUI.PlayVictoryExitAnimation());
+            var energyExit = StartCoroutine(energyUI.PlayVictoryExitAnimation());
+            var deckPilesExit = StartCoroutine(
+                deckPilesVictoryExitAnimation.PlayVictoryExitAnimation()
+            );
+
+            yield return handExit;
+            yield return energyExit;
+            yield return deckPilesExit;
 
             // Только теперь генерируем и показываем награды.
             rewardController.GenerateRewards();
@@ -436,6 +456,9 @@ namespace Gameplay.Combat
                 return;
 
             _combatState = CombatState.Victory;
+            if (endTurnButton != null)
+                endTurnButton.SetActive(false);
+
             Debug.Log("COMBAT: Enemy died");
             
             if (useDeathCameraShake)

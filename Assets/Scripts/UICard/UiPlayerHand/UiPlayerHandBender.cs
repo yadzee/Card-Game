@@ -41,6 +41,8 @@ namespace Tools.UI.Card
         [SerializeField] [Tooltip("Transform used as anchor to position the cards.")]
         Transform pivot;
 
+        bool _isBendingSuspended;
+
         SpriteRenderer CardRenderer { get; set; }
         float CardWidth => CardRenderer.bounds.size.x;
         IUiPlayerHand PlayerHand { get; set; }
@@ -53,6 +55,9 @@ namespace Tools.UI.Card
 
         void Bend(IUiCard[] cards)
         {
+            if (_isBendingSuspended)
+                return;
+
             if (cards == null)
                 throw new ArgumentException("Can't bend a card list null");
 
@@ -96,6 +101,10 @@ namespace Tools.UI.Card
                 offsetX += CardWidth + parameters.Spacing;
             }
         }
+
+        public void SuspendBending() => _isBendingSuspended = true;
+
+        public void ResumeBending() => _isBendingSuspended = false;
 
         /// <summary>
         ///     Calculus of the angle of the first card.

@@ -31,6 +31,15 @@ namespace UI
         [SerializeField] private int wiggleCycles = 3;
         [SerializeField] private Color insufficientEnergyColor = Color.red;
 
+        [Header("Victory Exit")]
+        [Min(0f)]
+        [SerializeField] private float victoryExitDelay;
+        [Min(1f)]
+        [SerializeField] private float victoryExitSpeed = 900f;
+        [Min(0f)]
+        [Tooltip("Extra distance beyond the left edge, in Canvas units.")]
+        [SerializeField] private float victoryExitPadding = 40f;
+
         private Vector3 _initialScale;
         private Color _initialTextColor;
         private Vector3 _initialIconPosition;
@@ -176,6 +185,38 @@ namespace UI
 
             _animationCoroutine =
                 StartCoroutine(TurnStartAnimation());
+        }
+
+        public IEnumerator PlayVictoryExitAnimation()
+        {
+            if (energyIcon == null)
+                yield break;
+
+            StopCurrentAnimation();
+
+            if (victoryExitDelay > 0f)
+                yield return new WaitForSeconds(victoryExitDelay);
+
+            var energyGroup = energyIcon.rectTransform;
+            var parentRect = energyGroup.parent as RectTransform;
+            if (parentRect == null)
+                yield break;
+
+            var startPosition = energyGroup.anchoredPosition;
+            var targetPosition = startPosition + Vector2.left *
+                (parentRect.rect.width + energyGroup.rect.width + victoryExitPadding);
+
+            while ((energyGroup.anchoredPosition - targetPosition).sqrMagnitude > 0.01f)
+            {
+                energyGroup.anchoredPosition = Vector2.MoveTowards(
+                    energyGroup.anchoredPosition,
+                    targetPosition,
+                    Mathf.Max(1f, victoryExitSpeed) * Time.deltaTime
+                );
+                yield return null;
+            }
+
+            energyGroup.anchoredPosition = targetPosition;
         }
 
         private IEnumerator TurnStartAnimation()
