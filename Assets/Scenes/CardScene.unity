@@ -2805,6 +2805,7 @@ GameObject:
   - component: {fileID: 683981466}
   - component: {fileID: 683981470}
   - component: {fileID: 890000003}
+  - component: {fileID: 890000004}
   m_Layer: 5
   m_Name: CombatForegroundCanvas
   m_TagString: Untagged
@@ -3895,6 +3896,32 @@ MonoBehaviour:
   peakAlpha: 1
   fadeOutDuration: 0.3
   descentEase: 9
+  fadeOutEase: 5
+--- !u!114 &890000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683981465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5ec4c348c8e4b88bc7d5710a5b84a02, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UI.VulnerabilityEffectSpawner
+  enemy: {fileID: 1165564357}
+  enemyVisual: {fileID: 1201599789}
+  vulnerabilityIconSource: {fileID: 1651795970}
+  targetCanvas: {fileID: 683981468}
+  worldCamera: {fileID: 330585545}
+  startSize: {x: 140, y: 140}
+  peakSize: {x: 220, y: 220}
+  startAlpha: 0.3
+  peakAlpha: 0.5
+  growDuration: 0.35
+  fadeOutDuration: 0.35
+  growEase: 9
+  alphaInEase: 9
   fadeOutEase: 5
 --- !u!1 &910000001
 GameObject:
@@ -6443,6 +6470,7 @@ GameObject:
   - component: {fileID: 1651795969}
   - component: {fileID: 1651795971}
   - component: {fileID: 1651795970}
+  - component: {fileID: 890000005}
   m_Layer: 5
   m_Name: VulnerableIcon
   m_TagString: Untagged
@@ -6508,6 +6536,27 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1651795968}
   m_CullTransparentMesh: 1
+--- !u!114 &890000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1651795968}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d079230bfe154550a9fd611164652738, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UI.BlockIconTransition
+  gainOffsetY: 90
+  gainDuration: 0.45
+  gainEase: 9
+  gainAlphaEase: 1
+  lossOffsetY: 18
+  lossDuration: 0.35
+  lossEase: 20
+  valueFadeDuration: 0.2
+  valueFadeEase: 9
 --- !u!1 &1738812377
 GameObject:
   m_ObjectHideFlags: 0
