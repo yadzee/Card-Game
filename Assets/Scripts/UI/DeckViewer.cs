@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace UI
 {
-    public class DeckViewer : MonoBehaviour, IScrollHandler
+    public class DeckViewer : MonoBehaviour, IScrollHandler, ICanvasRaycastFilter
     {
         [Header("References")]
         [SerializeField] private Deck deck;
@@ -32,6 +32,7 @@ namespace UI
         [SerializeField, Min(0.01f)] private float cardsReferenceCanvasScale = 1f;
 
         private Camera _mainCamera;
+        private PhysicsRaycaster _physicsRaycaster;
         private Canvas _cardsCanvas;
         private RectTransform _scrollbarArtwork;
         private Texture2D _solidTexture;
@@ -46,7 +47,51 @@ namespace UI
         private float _wheelTargetScrollbarValue = 1f;
         private float _wheelScrollVelocity;
         private bool _isApplyingWheelScrollValue;
+        private LayerMask _originalPhysicsEventMask;
+        private bool _hasStoredPhysicsEventMask;
+        private int _deckViewerCardLayer = -1;
         public bool IsOpen => viewerPanel != null && viewerPanel.activeSelf;
+
+        public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+        {
+            if (!IsOpen || cardsParent == null)
+                return true;
+
+            if (pileScrollbar != null &&
+                RectTransformUtility.RectangleContainsScreenPoint(
+                    pileScrollbar.GetComponent<RectTransform>(),
+                    screenPoint,
+                    eventCamera
+                ))
+            {
+                return true;
+            }
+
+            Camera raycastCamera = _mainCamera != null ? _mainCamera : Camera.main;
+            if (raycastCamera == null)
+                return true;
+
+            int cardLayer = GetDeckViewerCardLayer();
+            if (cardLayer < 0)
+                return true;
+
+            Ray ray = raycastCamera.ScreenPointToRay(screenPoint);
+            RaycastHit[] hits = Physics.RaycastAll(
+                ray,
+                raycastCamera.farClipPlane,
+                1 << cardLayer,
+                QueryTriggerInteraction.Ignore
+            );
+
+            foreach (RaycastHit hit in hits)
+            {
+                CardHoverTween cardHover = hit.collider.GetComponentInParent<CardHoverTween>();
+                if (cardHover != null && cardHover.transform.IsChildOf(cardsParent))
+                    return false;
+            }
+
+            return true;
+        }
 
         private void LateUpdate()
         {
@@ -100,6 +145,7 @@ namespace UI
 
             EnsureViewerVisuals();
             CacheCardsParentTransform();
+            EnableViewerCardRaycasts();
             if (!IsOpen && endTurnButton != null)
             {
                 _endTurnButtonWasActive = endTurnButton.activeSelf;
@@ -134,6 +180,8 @@ namespace UI
                     cardsParent,
                     false
                 );
+
+                SetLayerRecursively(cardObject.transform, GetDeckViewerCardLayer());
 
                 cardObject.transform.localPosition = new Vector3(x, y, 0f);
 
@@ -318,6 +366,7 @@ namespace UI
         public void Close()
         {
             Clear();
+            RestorePhysicsRaycasterMask();
             if (_backdropRenderer != null)
                 _backdropRenderer.gameObject.SetActive(false);
 
@@ -405,6 +454,7 @@ namespace UI
 
         private void OnDestroy()
         {
+            RestorePhysicsRaycasterMask();
             ReleaseRuntimeObject(_backdropRenderer != null ? _backdropRenderer.gameObject : null);
             ReleaseRuntimeObject(_solidSprite);
             ReleaseRuntimeObject(_solidTexture);
@@ -419,6 +469,62 @@ namespace UI
                 Destroy(runtimeObject);
             else
                 DestroyImmediate(runtimeObject);
+        }
+
+        private int GetDeckViewerCardLayer()
+        {
+            if (_deckViewerCardLayer < 0)
+                _deckViewerCardLayer = LayerMask.NameToLayer("DeckViewerCard");
+
+            if (_deckViewerCardLayer < 0)
+                Debug.LogError("DeckViewer: Add the 'DeckViewerCard' layer in Project Settings > Tags and Layers.", this);
+
+            return _deckViewerCardLayer;
+        }
+
+        private void EnableViewerCardRaycasts()
+        {
+            int cardLayer = GetDeckViewerCardLayer();
+            if (cardLayer < 0)
+                return;
+
+            if (_mainCamera == null)
+                _mainCamera = Camera.main;
+
+            if (_physicsRaycaster == null && _mainCamera != null)
+                _physicsRaycaster = _mainCamera.GetComponent<PhysicsRaycaster>();
+
+            if (_physicsRaycaster == null)
+                return;
+
+            if (!_hasStoredPhysicsEventMask)
+            {
+                _originalPhysicsEventMask = _physicsRaycaster.eventMask;
+                _hasStoredPhysicsEventMask = true;
+            }
+
+            _physicsRaycaster.eventMask = 1 << cardLayer;
+        }
+
+        private void RestorePhysicsRaycasterMask()
+        {
+            if (!_hasStoredPhysicsEventMask)
+                return;
+
+            if (_physicsRaycaster != null)
+                _physicsRaycaster.eventMask = _originalPhysicsEventMask;
+
+            _hasStoredPhysicsEventMask = false;
+        }
+
+        private static void SetLayerRecursively(Transform target, int layer)
+        {
+            if (target == null || layer < 0)
+                return;
+
+            target.gameObject.layer = layer;
+            foreach (Transform child in target)
+                SetLayerRecursively(child, layer);
         }
         
         

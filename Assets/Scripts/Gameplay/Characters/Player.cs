@@ -63,6 +63,7 @@ namespace Gameplay.Characters
         public event Action<int> OnHealthChanged;
         public event Action OnDeath;
         public event Action<int> OnBlockChanged;
+        public event Action<int> OnBlockGained;
         public event Action<int> OnHealthDamageTaken;
         public event Action<DamageResult> OnDamageReceived;
         
@@ -176,7 +177,13 @@ namespace Gameplay.Characters
 
         public void GainBlock(int amount)
         {
+            int blockBeforeGain = Block;
             Block += amount;
+
+            int actualBlockGained = Block - blockBeforeGain;
+            if (actualBlockGained > 0)
+                OnBlockGained?.Invoke(actualBlockGained);
+
             Debug.Log($"Gain {amount} Block. Current Block: {Block}");
         }
 

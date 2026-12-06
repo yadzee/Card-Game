@@ -483,6 +483,7 @@ GameObject:
   - component: {fileID: 5781600191009963845}
   - component: {fileID: 1287969071144287579}
   - component: {fileID: 1333488391863249643}
+  - component: {fileID: 987654321098765433}
   m_Layer: 5
   m_Name: CardDisplayTest
   m_TagString: Untagged
@@ -588,6 +589,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 760ff59aec86caa488257f0a76d40e21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Rewards.RewardCardSelector
+--- !u!114 &987654321098765433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3245573509686006908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40e6bc54f6b4e959cb5dbfe43c7e03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.CardHoverTween
+  hoverForwardDistance: 0.15
+  hoverDuration: 0.14
+  hoverEase: 6
+  hoverScale: 1.04
+  sortingOrderBoost: 10
 --- !u!1 &4826348469162572656
 GameObject:
   m_ObjectHideFlags: 0

@@ -72,6 +72,7 @@ namespace Gameplay.Characters
         public event Action<EnemyIntent, int> OnIntentChanged;
         public event Action<int> OnVulnerableChanged;
         public event Action<int> OnBlockChanged;
+        public event Action<int> OnBlockGained;
         public event Action<DamageResult> OnDamageReceived;
 
         public abstract int CalculateAttackDamage();
@@ -131,6 +132,16 @@ namespace Gameplay.Characters
         {
             Block = 0;
             Debug.Log("ResetBlock. Current Block: " + Block);
+        }
+
+        public void GainBlock(int amount)
+        {
+            int blockBeforeGain = Block;
+            Block += amount;
+
+            int actualBlockGained = Block - blockBeforeGain;
+            if (actualBlockGained > 0)
+                OnBlockGained?.Invoke(actualBlockGained);
         }
         
         private void CheckHealth()

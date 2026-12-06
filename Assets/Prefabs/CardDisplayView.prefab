@@ -481,6 +481,7 @@ GameObject:
   - component: {fileID: 1816253097879910229}
   - component: {fileID: 5130629698495060268}
   - component: {fileID: 5781600191009963845}
+  - component: {fileID: 987654321098765432}
   m_Layer: 5
   m_Name: CardDisplayView
   m_TagString: Untagged
@@ -562,6 +563,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.2, y: 0.2, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &987654321098765432
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3245573509686006908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a40e6bc54f6b4e959cb5dbfe43c7e03a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.CardHoverTween
+  hoverForwardDistance: 0.15
+  hoverDuration: 0.14
+  hoverEase: 6
+  hoverScale: 1.04
+  sortingOrderBoost: 10
 --- !u!1 &4826348469162572656
 GameObject:
   m_ObjectHideFlags: 0

@@ -192,7 +192,8 @@ namespace Gameplay.Combat
             
             if (Input.GetKeyDown(KeyCode.F5))
             {
-                enemy.Block = 5;
+                enemy.ResetBlock();
+                enemy.GainBlock(5);
                 enemy.TakeDamage(5, player.transform);
             }
 
@@ -204,7 +205,8 @@ namespace Gameplay.Combat
 
             if (Input.GetKeyDown(KeyCode.F7))
             {
-                enemy.Block = 5;
+                enemy.ResetBlock();
+                enemy.GainBlock(5);
                 enemy.TakeDamage(8, player.transform);
             }
         }
@@ -306,7 +308,7 @@ namespace Gameplay.Combat
                     break;
 
                 case EnemyIntent.Block:
-                    enemy.Block = action.Value;
+                    enemy.GainBlock(action.Value);
                     Debug.Log($"Enemy blocked: {enemy.Block}");
                     break;
             }

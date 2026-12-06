@@ -19,10 +19,13 @@ namespace UI
         [SerializeField] private Color blockHealthColor = new Color(0.25f, 0.65f, 0.95f, 1f);
 
         private Color _normalHealthColor;
+        private BlockIconTransition _blockIconTransition;
+        private bool _hasStarted;
 
         private void Awake()
         {
             _normalHealthColor = healthFill.color;
+            _blockIconTransition = blockIcon.GetComponent<BlockIconTransition>();
         }
 
         private void OnEnable()
@@ -31,13 +34,21 @@ namespace UI
             {
                 enemy.OnHealthChanged += HandleHealthChanged;
                 enemy.OnBlockChanged += HandleBlockChanged;
+                enemy.OnBlockGained += HandleBlockGained;
+
+                if (_hasStarted)
+                {
+                    HandleHealthChanged(enemy.CurrentHealth);
+                    InitializeBlockDisplay(enemy.Block);
+                }
             }
         }
 
         private void Start()
         {
+            _hasStarted = true;
             HandleHealthChanged(enemy.CurrentHealth);
-            HandleBlockChanged(enemy.Block);
+            InitializeBlockDisplay(enemy.Block);
         }
         
         public void ShowDeadHealth()
@@ -81,11 +92,56 @@ namespace UI
         {
             bool hasBlock = block > 0;
 
-            blockIcon.gameObject.SetActive(hasBlock);
-            blockText.gameObject.SetActive(hasBlock);
+            if (hasBlock)
+            {
+                blockText.gameObject.SetActive(true);
+                blockText.text = block.ToString();
+                blockText.alpha = 1f;
+                if (_blockIconTransition == null)
+                    blockIcon.gameObject.SetActive(true);
+            }
+            else if (_blockIconTransition != null && blockIcon.gameObject.activeSelf)
+            {
+                _blockIconTransition.PlayLoss(blockText, () => blockText.gameObject.SetActive(false));
+            }
+            else
+            {
+                blockIcon.gameObject.SetActive(false);
+                blockText.gameObject.SetActive(false);
+            }
 
+            healthFill.color = hasBlock ? blockHealthColor : _normalHealthColor;
+        }
+
+        private void HandleBlockGained(int amount)
+        {
+            if (amount <= 0)
+                return;
+
+            blockText.gameObject.SetActive(true);
+            blockText.text = enemy.Block.ToString();
+
+            if (_blockIconTransition != null)
+                _blockIconTransition.PlayGain(blockText);
+            else
+            {
+                blockText.alpha = 1f;
+                blockIcon.gameObject.SetActive(true);
+            }
+        }
+
+        private void InitializeBlockDisplay(int block)
+        {
+            bool hasBlock = block > 0;
+            blockText.alpha = 1f;
+            blockText.gameObject.SetActive(hasBlock);
             if (hasBlock)
                 blockText.text = block.ToString();
+
+            if (_blockIconTransition != null)
+                _blockIconTransition.SetVisibleImmediately(hasBlock);
+            else
+                blockIcon.gameObject.SetActive(hasBlock);
 
             healthFill.color = hasBlock ? blockHealthColor : _normalHealthColor;
         }
@@ -96,6 +152,7 @@ namespace UI
             {
                 enemy.OnHealthChanged -= HandleHealthChanged;
                 enemy.OnBlockChanged -= HandleBlockChanged;
+                enemy.OnBlockGained -= HandleBlockGained;
             }
         }
     }

@@ -3,7 +3,7 @@ using Gameplay.Characters;
 using Gameplay.Combat;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using System.Collections.Generic;
 
 namespace UI
 {
@@ -11,16 +11,9 @@ namespace UI
     {
         [Header("References")]
         [SerializeField] private Enemy enemy;
-        [SerializeField] private Image intentIcon;
         [SerializeField] private TMP_Text intentValueText;
         [SerializeField] private CanvasGroup canvasGroup;
-
-        [Header("Intent Sprites")]
-        [SerializeField] private Sprite attackSprite;
-        [SerializeField] private Sprite blockSprite;
-        [SerializeField] private Color attackColor;
-        [SerializeField] private Color blockColor;
-
+        
         [Header("Fade Animation")]
         [SerializeField] private float fadeDuration = 0.25f;
         
@@ -31,6 +24,8 @@ namespace UI
         [Header("Scale Pulse")]
         [SerializeField] private float pulseDuration = 0.2f;
         [SerializeField] private float scaleMultiplier = 1.15f;
+        
+        [SerializeField] private List<IntentVisual> intentVisuals = new();
 
         private Vector3 _startScale;
 
@@ -68,24 +63,27 @@ namespace UI
 
         private void HandleIntentChanged(EnemyIntent intent, int value)
         {
-            switch (intent)
-            {
-                case EnemyIntent.Attack:
-                    SetIntentIcon(attackSprite, attackColor);
-                    break;
+            bool visualFound = false;
 
-                case EnemyIntent.Block:
-                    SetIntentIcon(blockSprite, blockColor);
-                    break;
+            foreach (IntentVisual visual in intentVisuals)
+            {
+                if (visual == null || visual.visualObject == null)
+                    continue;
+
+                bool shouldBeVisible = visual.intent == intent;
+                visual.visualObject.SetActive(shouldBeVisible);
+                visualFound |= shouldBeVisible;
+            }
+
+            if (!visualFound)
+            {
+                Debug.LogWarning(
+                    $"No visual configured for enemy intent '{intent}'.",
+                    this
+                );
             }
 
             intentValueText.text = value.ToString();
-        }
-
-        private void SetIntentIcon(Sprite sprite, Color color)
-        {
-            intentIcon.sprite = sprite == null ? null : sprite;
-            intentIcon.color = color;
         }
         
         public IEnumerator FadeIn()
