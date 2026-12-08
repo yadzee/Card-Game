@@ -27,6 +27,7 @@ namespace Gameplay.Combat
         [SerializeField] private EnemyHealthUI enemyHealthUI;
         [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
+        [SerializeField] private CombatIntroSequence combatIntroSequence;
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
         [SerializeField] private PlayerAnimationController playerAnimationController;
@@ -96,7 +97,22 @@ namespace Gameplay.Combat
         private void Start()
         {
             _combatState = CombatState.InProgress;
-            StartCoroutine(PlayerTurn());
+            _currentTurn = Turns.EnemyTurn;
+            StartCoroutine(BeginCombat());
+        }
+
+        private IEnumerator BeginCombat()
+        {
+            if (combatIntroSequence != null)
+            {
+                Coroutine introSequence = StartCoroutine(combatIntroSequence.Play());
+                yield return introSequence;
+
+                if (_combatState != CombatState.InProgress)
+                    yield break;
+            }
+
+            yield return StartCoroutine(PlayerTurn(combatIntroSequence == null));
         }
         
         private void Update()
@@ -232,7 +248,7 @@ namespace Gameplay.Combat
             EndPlayerTurn();
         }
 
-        private IEnumerator PlayerTurn()
+        private IEnumerator PlayerTurn(bool showTurnNotification = true)
         {
             if (_combatState != CombatState.InProgress)
                 yield break;
@@ -240,9 +256,17 @@ namespace Gameplay.Combat
             // Блокируем действия игрока на время уведомления.
             _currentTurn = Turns.EnemyTurn;
 
-            yield return StartCoroutine(
-                turnNotificationUI.ShowTurnNotification("ХОД ИГРОКА")
-            );
+            // Показываем намерение параллельно уведомлению и раздаче карт.
+            Coroutine intentFade = enemyIntentUI != null
+                ? StartCoroutine(enemyIntentUI.FadeIn())
+                : null;
+
+            if (showTurnNotification)
+            {
+                yield return StartCoroutine(
+                    turnNotificationUI.ShowTurnNotification("ХОД ИГРОКА")
+                );
+            }
 
             if (_combatState != CombatState.InProgress)
                 yield break;
@@ -256,13 +280,16 @@ namespace Gameplay.Combat
 
             Debug.Log($"Cards in hand: {deck.Hand.Count}");
 
-            playerHandUI.AddCardsToHand(deck.Hand);
+            yield return StartCoroutine(
+                playerHandUI.AddCardsToHandAndWait(deck.Hand)
+            );
 
-            // Показываем следующее намерение врага.
-            yield return StartCoroutine(enemyIntentUI.FadeIn());
+            if (intentFade != null)
+                yield return intentFade;
 
             // Только теперь разрешаем игроку действовать.
             _currentTurn = Turns.PlayerTurn;
+            combatIntroSequence?.SetCombatControlsReady(true);
 
             Debug.Log("Player turn " + _currentTurn);
         }

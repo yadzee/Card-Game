@@ -31,6 +31,134 @@ namespace UI
         [Tooltip("Extra distance beyond the screen edge, as a fraction of the screen width.")]
         [SerializeField] private float offscreenPadding = 0.2f;
 
+        [Header("Combat Intro Entrance")]
+        [Range(0f, 0.5f)]
+        [Tooltip("Extra distance beyond the screen edge, as a fraction of viewport width.")]
+        [SerializeField] private float introOffscreenPadding = 0.2f;
+        [Min(0f)]
+        [Tooltip("Delay after the black screen fades out, before both piles start entering.")]
+        [SerializeField] private float introEntranceDelay;
+        [Min(0f)]
+        [SerializeField] private float introEntranceDuration = 1f;
+        [SerializeField] private AnimationCurve introEntranceEase = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 2f),
+            new Keyframe(1f, 1f, 0f, 0f)
+        );
+
+        private Vector3 _drawIntroStartPosition;
+        private Vector3 _discardIntroStartPosition;
+        private Vector3 _drawIntroTargetPosition;
+        private Vector3 _discardIntroTargetPosition;
+        private Collider _drawPileCollider;
+        private Collider _discardPileCollider;
+        private bool _drawColliderWasEnabled;
+        private bool _discardColliderWasEnabled;
+
+        private void Awake()
+        {
+            if (drawPile != null)
+            {
+                _drawPileCollider = drawPile.GetComponent<Collider>();
+                _drawColliderWasEnabled = _drawPileCollider != null && _drawPileCollider.enabled;
+            }
+
+            if (discardPile != null)
+            {
+                _discardPileCollider = discardPile.GetComponent<Collider>();
+                _discardColliderWasEnabled = _discardPileCollider != null && _discardPileCollider.enabled;
+            }
+        }
+
+        public void PrepareForCombatIntro()
+        {
+            if (drawPile == null || discardPile == null)
+                return;
+
+            var camera = Camera.main;
+            if (camera == null)
+            {
+                Debug.LogError("A Main Camera is required for the pile intro animation.", this);
+                return;
+            }
+
+            _drawIntroTargetPosition = drawPile.position;
+            _discardIntroTargetPosition = discardPile.position;
+            _drawIntroStartPosition = GetOffscreenStartPosition(
+                camera,
+                _drawIntroTargetPosition,
+                -introOffscreenPadding
+            );
+            _discardIntroStartPosition = GetOffscreenStartPosition(
+                camera,
+                _discardIntroTargetPosition,
+                1f + introOffscreenPadding
+            );
+
+            drawPile.position = _drawIntroStartPosition;
+            discardPile.position = _discardIntroStartPosition;
+            SetCombatInteractable(false);
+        }
+
+        public IEnumerator PlayCombatIntroEntrance()
+        {
+            if (drawPile == null || discardPile == null)
+                yield break;
+
+            if (introEntranceDelay > 0f)
+                yield return new WaitForSeconds(introEntranceDelay);
+
+            if (introEntranceDuration <= 0f)
+            {
+                drawPile.position = _drawIntroTargetPosition;
+                discardPile.position = _discardIntroTargetPosition;
+                yield break;
+            }
+
+            var elapsed = 0f;
+            while (elapsed < introEntranceDuration)
+            {
+                elapsed += Time.deltaTime;
+                var progress = Mathf.Clamp01(elapsed / introEntranceDuration);
+                var easedProgress = introEntranceEase == null
+                    ? Mathf.SmoothStep(0f, 1f, progress)
+                    : introEntranceEase.Evaluate(progress);
+
+                drawPile.position = Vector3.LerpUnclamped(
+                    _drawIntroStartPosition,
+                    _drawIntroTargetPosition,
+                    easedProgress
+                );
+                discardPile.position = Vector3.LerpUnclamped(
+                    _discardIntroStartPosition,
+                    _discardIntroTargetPosition,
+                    easedProgress
+                );
+                yield return null;
+            }
+
+            drawPile.position = _drawIntroTargetPosition;
+            discardPile.position = _discardIntroTargetPosition;
+        }
+
+        public void SetCombatInteractable(bool interactable)
+        {
+            if (_drawPileCollider != null)
+                _drawPileCollider.enabled = interactable && _drawColliderWasEnabled;
+
+            if (_discardPileCollider != null)
+                _discardPileCollider.enabled = interactable && _discardColliderWasEnabled;
+        }
+
+        private static Vector3 GetOffscreenStartPosition(
+            Camera camera,
+            Vector3 targetPosition,
+            float viewportX)
+        {
+            var viewportPosition = camera.WorldToViewportPoint(targetPosition);
+            viewportPosition.x = viewportX;
+            return camera.ViewportToWorldPoint(viewportPosition);
+        }
+
         public IEnumerator PlayVictoryExitAnimation()
         {
             if (drawPile == null || discardPile == null)

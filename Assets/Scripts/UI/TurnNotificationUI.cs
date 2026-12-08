@@ -15,6 +15,11 @@ namespace UI
         [SerializeField] private float displayDuration = 0.7f;
         [SerializeField] private float fadeOutDuration = 0.25f;
 
+        [Header("Combat Start")]
+        [Min(0f)]
+        [Tooltip("How long the 'Бой' message remains visible before it fades out.")]
+        [SerializeField] private float combatStartMessageDelay = 2.5f;
+
         private void Awake()
         {
             canvasGroup.alpha = 0f;
@@ -29,6 +34,19 @@ namespace UI
             yield return new WaitForSeconds(displayDuration);
 
             yield return FadeTo(0f, fadeOutDuration);
+        }
+
+        public IEnumerator ShowCombatStartSequence()
+        {
+            turnText.text = "Бой";
+            yield return FadeTo(1f, fadeInDuration);
+
+            if (combatStartMessageDelay > 0f)
+                yield return new WaitForSeconds(combatStartMessageDelay);
+
+            yield return FadeTo(0f, fadeOutDuration);
+
+            yield return ShowTurnNotification("ХОД ИГРОКА");
         }
 
         private IEnumerator FadeTo(float targetAlpha, float duration)

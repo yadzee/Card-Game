@@ -40,9 +40,37 @@ namespace UI
         [Tooltip("Extra distance beyond the left edge, in Canvas units.")]
         [SerializeField] private float victoryExitPadding = 40f;
 
+        [Header("Combat Intro Entrance")]
+        [Min(0f)]
+        [Tooltip("Delay after the black screen fades out, before the energy starts entering.")]
+        [SerializeField] private float introEntranceDelay;
+        [Min(0f)]
+        [SerializeField] private float introEntranceDuration = 0.9f;
+        [Min(0f)]
+        [Tooltip("Extra distance beyond the left edge, in Canvas units.")]
+        [SerializeField] private float introOffscreenPadding = 80f;
+        [SerializeField] private AnimationCurve introPositionEase = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 2.5f),
+            new Keyframe(0.82f, 1.035f, 0f, 0f),
+            new Keyframe(1f, 1f, 0f, 0f)
+        );
+        [SerializeField] private AnimationCurve introAlphaEase = new AnimationCurve(
+            new Keyframe(0f, 0f),
+            new Keyframe(0.28f, 1f),
+            new Keyframe(1f, 1f)
+        );
+        [SerializeField] private AnimationCurve introScaleMultiplier = new AnimationCurve(
+            new Keyframe(0f, 0.94f),
+            new Keyframe(0.8f, 1.035f),
+            new Keyframe(1f, 1f)
+        );
+
         private Vector3 _initialScale;
         private Color _initialTextColor;
         private Vector3 _initialIconPosition;
+        private CanvasGroup _introCanvasGroup;
+        private Vector2 _introTargetPosition;
+        private Vector2 _introStartPosition;
 
         private Material _energyMaterial;
         private static readonly int GlowPowerProperty =
@@ -70,6 +98,7 @@ namespace UI
             _initialScale = energyIcon.transform.localScale;
             _initialIconPosition = energyIcon.transform.localPosition;
             _initialTextColor = energyText.color;
+            _introCanvasGroup = energyIcon.GetComponent<CanvasGroup>();
 
             // Получаем отдельный runtime-материал этого текста.
             _energyMaterial = energyText.fontMaterial;
@@ -185,6 +214,73 @@ namespace UI
 
             _animationCoroutine =
                 StartCoroutine(TurnStartAnimation());
+        }
+
+        public void PrepareCombatIntroEntrance()
+        {
+            if (energyIcon == null || _introCanvasGroup == null)
+                return;
+
+            var energyRect = energyIcon.rectTransform;
+            var parentRect = energyRect.parent as RectTransform;
+            if (parentRect == null)
+                return;
+
+            _introTargetPosition = energyRect.anchoredPosition;
+            _introStartPosition = _introTargetPosition + Vector2.left *
+                (parentRect.rect.width + energyRect.rect.width + introOffscreenPadding);
+
+            energyRect.anchoredPosition = _introStartPosition;
+            energyRect.localScale = _initialScale * introScaleMultiplier.Evaluate(0f);
+            _introCanvasGroup.alpha = 0f;
+            _introCanvasGroup.interactable = false;
+            _introCanvasGroup.blocksRaycasts = false;
+        }
+
+        public IEnumerator PlayCombatIntroEntrance()
+        {
+            if (energyIcon == null || _introCanvasGroup == null)
+                yield break;
+
+            if (introEntranceDelay > 0f)
+                yield return new WaitForSeconds(introEntranceDelay);
+
+            var energyRect = energyIcon.rectTransform;
+            var elapsed = 0f;
+
+            if (introEntranceDuration <= 0f)
+            {
+                energyRect.anchoredPosition = _introTargetPosition;
+                _introCanvasGroup.alpha = 1f;
+                energyRect.localScale = _initialScale;
+                yield break;
+            }
+
+            while (elapsed < introEntranceDuration)
+            {
+                elapsed += Time.deltaTime;
+                var progress = Mathf.Clamp01(elapsed / introEntranceDuration);
+                var easedProgress = introPositionEase == null
+                    ? Mathf.SmoothStep(0f, 1f, progress)
+                    : introPositionEase.Evaluate(progress);
+
+                energyRect.anchoredPosition = Vector2.LerpUnclamped(
+                    _introStartPosition,
+                    _introTargetPosition,
+                    easedProgress
+                );
+                _introCanvasGroup.alpha = introAlphaEase == null
+                    ? progress
+                    : Mathf.Clamp01(introAlphaEase.Evaluate(progress));
+                energyRect.localScale = _initialScale * (introScaleMultiplier == null
+                    ? 1f
+                    : introScaleMultiplier.Evaluate(progress));
+                yield return null;
+            }
+
+            energyRect.anchoredPosition = _introTargetPosition;
+            _introCanvasGroup.alpha = 1f;
+            energyRect.localScale = _initialScale;
         }
 
         public IEnumerator PlayVictoryExitAnimation()

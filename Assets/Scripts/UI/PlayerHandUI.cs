@@ -148,12 +148,20 @@ namespace UI
             StartCoroutine(AddCardsToHandRoutine(cardsCopy));
         }
 
+        public IEnumerator AddCardsToHandAndWait(IReadOnlyList<Card> cards)
+        {
+            List<Card> cardsCopy = new List<Card>(cards);
+            yield return StartCoroutine(AddCardsToHandRoutine(cardsCopy));
+        }
+
         private IEnumerator AddCardsToHandRoutine(IReadOnlyList<Card> cards)
         {
-            foreach (var card in cards)
+            for (var i = 0; i < cards.Count; i++)
             {
-                AddCardToHand(card);
-                yield return new WaitForSeconds(cardDrawDelay);
+                AddCardToHand(cards[i]);
+
+                if (i < cards.Count - 1 && cardDrawDelay > 0f)
+                    yield return new WaitForSeconds(cardDrawDelay);
             }
         }
         

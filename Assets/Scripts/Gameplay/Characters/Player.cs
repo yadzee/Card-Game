@@ -74,7 +74,6 @@ namespace Gameplay.Characters
             MaxHealth = 30;
             CurrentHealth = MaxHealth;
             CurrentEnergy = EnergyMax;
-            Block = 10;
             _isDead = false;
             _isEnergyExhausted = false;
 
