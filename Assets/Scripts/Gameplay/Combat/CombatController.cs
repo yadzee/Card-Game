@@ -355,52 +355,57 @@ namespace Gameplay.Combat
             yield return StartCoroutine(PlayerTurn());
         }
         
-        public bool PlayCard(Card card)
+        public bool CanPlayCard(Card card)
         {
-            if (_combatState != CombatState.InProgress ||
-                _currentTurn != Turns.PlayerTurn)
+            if (card == null ||
+                _combatState != CombatState.InProgress ||
+                _currentTurn != Turns.PlayerTurn ||
+                !deck.Hand.Contains(card))
+                return false;
+
+            if (card.EnergyCost > player.CurrentEnergy)
             {
+                energyUI?.PlayInsufficientEnergyFeedback();
                 return false;
             }
+
+            return true;
+        }
+
+        public bool PlayCard(Card card)
+        {
+            if (!CanPlayCard(card))
+                return false;
+
             Debug.Log("PlayCard called");
-            if (deck.Hand.Contains(card))
+            Debug.Log("Card is in hand");
+            Debug.Log($"Card cost: {card.EnergyCost}, Current energy: {player.CurrentEnergy}");
+            Debug.Log("Enough energy");
+            CardEffect chosenEffect = rumCup.ChooseCard(card);
+
+            player.SpendEnergy(card.EnergyCost);
+            foreach (var effect in card.CardEffects)
             {
-                Debug.Log("Card is in hand");
-                Debug.Log($"Card cost: {card.EnergyCost}, Current energy: {player.CurrentEnergy}");
-                if (card.EnergyCost <= player.CurrentEnergy)
+                if (effect == chosenEffect)
                 {
-                    Debug.Log("Enough energy");
-                    CardEffect chosenEffect = rumCup.ChooseCard(card);
-
-                    player.SpendEnergy(card.EnergyCost);
-                    foreach (var effect in card.CardEffects)
-                    {
-                        if (effect == chosenEffect)
-                        {
-                            if (effect is DamageEffect)
-                                ((DamageEffect)effect).ExecuteMultiplier(player, enemy,
-                                    rumCup.GetEffectMultiplier(effect));
-                            else if (effect is BlockEffect)
-                                ((BlockEffect)effect).ExecuteMultiplier(player, enemy,
-                                    rumCup.GetEffectMultiplier(effect));
-                            rumCup.ConsumeBonus();
-                        }
-
-                        else
-                        {
-                            effect.Execute(player, enemy);
-                        }
-                    }
-
-                    deck.DiscardCard(card);
-                    rumCup.RegisterCardPlayed();
-                    return true;
+                    if (effect is DamageEffect)
+                        ((DamageEffect)effect).ExecuteMultiplier(player, enemy,
+                            rumCup.GetEffectMultiplier(effect));
+                    else if (effect is BlockEffect)
+                        ((BlockEffect)effect).ExecuteMultiplier(player, enemy,
+                            rumCup.GetEffectMultiplier(effect));
+                    rumCup.ConsumeBonus();
                 }
 
-                energyUI?.PlayInsufficientEnergyFeedback();
+                else
+                {
+                    effect.Execute(player, enemy);
+                }
             }
 
-            return false;
+            deck.DiscardCard(card);
+            rumCup.RegisterCardPlayed();
+            return true;
         }
         
         private IEnumerator EnemyDeathSequence()
