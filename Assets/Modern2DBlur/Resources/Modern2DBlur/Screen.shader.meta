@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: cf100653eb8d3196b552df58d572495e
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/Screen.shader
+  uploadId: 1053246

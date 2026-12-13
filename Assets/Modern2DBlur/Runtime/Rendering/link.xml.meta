@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: bf5dd5af357218b632dce6020a249510
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Runtime/Rendering/link.xml
+  uploadId: 1053246

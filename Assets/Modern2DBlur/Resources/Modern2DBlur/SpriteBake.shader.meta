@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 8ab5bcb132a7af16317895b42548efd9
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/SpriteBake.shader
+  uploadId: 1053246

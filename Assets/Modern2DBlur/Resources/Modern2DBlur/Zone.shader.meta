@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 904c26709bdb099e1304d9ed9856a4bb
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/Zone.shader
+  uploadId: 1053246

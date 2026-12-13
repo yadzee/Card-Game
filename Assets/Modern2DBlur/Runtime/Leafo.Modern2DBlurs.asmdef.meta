@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 681fd7691b55b1d9be955b0da483b399
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Runtime/Leafo.Modern2DBlurs.asmdef
+  uploadId: 1053246

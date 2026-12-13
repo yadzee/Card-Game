@@ -1,0 +1,26 @@
+fileFormatVersion: 2
+guid: 30e8bb8c40a55f088ddbbbc2282158e6
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 12
+  mipmaps:
+    enableMipMap: 0
+  isReadable: 0
+  textureType: 0
+  textureShape: 1
+  alphaIsTransparency: 1
+  filterMode: 1
+  wrapU: 1
+  wrapV: 1
+  wrapW: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Editor/Branding/Art/Discord.png
+  uploadId: 1053246

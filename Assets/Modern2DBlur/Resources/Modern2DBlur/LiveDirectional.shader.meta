@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 6a28feee95c459eda4c74f1a7112f659
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/LiveDirectional.shader
+  uploadId: 1053246

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 2bd870d2f0a22d841d35c5a84dc5f7b6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Runtime/AssemblyInfo.cs
+  uploadId: 1053246

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 2a011fcfc3a7f703743bd629a282809e
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Runtime/ModernBlurImage.cs
+  uploadId: 1053246

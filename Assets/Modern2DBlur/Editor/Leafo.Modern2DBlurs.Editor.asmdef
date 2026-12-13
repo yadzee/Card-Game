@@ -1,0 +1,15 @@
+{
+  "name": "Leafo.Modern2DBlurs.Editor",
+  "rootNamespace": "Leafo.Modern2DBlurs",
+  "references": [
+    "Leafo.Modern2DBlurs",
+    "Leafo.Modern2DBlurs.SceneControls.Editor",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "UnityEngine.UI",
+    "UnityEditor.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

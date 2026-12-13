@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 0f4741fb9e1b414c95e4de82638419ae
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/RegionBlur.hlsl
+  uploadId: 1053246

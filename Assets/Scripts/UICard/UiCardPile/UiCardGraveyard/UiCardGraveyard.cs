@@ -13,6 +13,10 @@ namespace Tools.UI.Card
         [SerializeField] [Tooltip("World point where the graveyard is positioned")]
         Transform graveyardPosition;
 
+        [SerializeField] SpriteRenderer coverRenderer;
+
+        public SpriteRenderer CoverRenderer => coverRenderer;
+
         //--------------------------------------------------------------------------------------------------------------
 
         IUiPlayerHand PlayerHand { get; set; }
@@ -67,6 +71,12 @@ namespace Tools.UI.Card
                 throw new ArgumentNullException("Null is not a valid argument.");
 
             Cards.Remove(card);
+            NotifyPileChange();
+        }
+
+        public void ClearCards()
+        {
+            Clear();
             NotifyPileChange();
         }
 

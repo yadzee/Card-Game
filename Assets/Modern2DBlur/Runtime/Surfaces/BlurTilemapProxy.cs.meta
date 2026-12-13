@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: c7bfe7dba979d5dd5c0258cfe1d27744
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Runtime/Surfaces/BlurTilemapProxy.cs
+  uploadId: 1053246

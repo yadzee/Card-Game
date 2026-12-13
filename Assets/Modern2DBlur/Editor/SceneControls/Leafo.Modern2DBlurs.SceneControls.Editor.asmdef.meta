@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: bca93cfe750937542a873d8d779c49bf
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Editor/SceneControls/Leafo.Modern2DBlurs.SceneControls.Editor.asmdef
+  uploadId: 1053246

@@ -11,6 +11,10 @@ namespace UI
 {
     public class PlayerHandUI : MonoBehaviour
     {
+        public event System.Action OnCardDrawStarted;
+        public event System.Action OnDiscardShuffleCardDeparted;
+        public event System.Action OnDiscardShuffleCardArrived;
+
         [SerializeField] private Deck deck;
         [SerializeField] private UiPlayerHand playerHand;
         [SerializeField] private GameObject cardPrefab;
@@ -18,6 +22,26 @@ namespace UI
         [SerializeField] private Transform gameView;
         [SerializeField] private float cardDrawDelay = 0.2f;
         [SerializeField] private CombatController combatController;
+
+        [Header("Draw Pile Receive Pulse")]
+        [SerializeField] private Transform drawPilePulseTarget;
+        [Min(1f)]
+        [SerializeField] private float drawPilePulseScaleMultiplier = 1.18f;
+        [Min(0.01f)]
+        [SerializeField] private float drawPilePulsePhaseDuration = 0.12f;
+        [SerializeField] private Ease drawPilePulseEase = Ease.OutCubic;
+
+        [Header("Discard Shuffle Presentation")]
+        [Min(0.01f)]
+        [SerializeField] private float discardShuffleFlightDuration = 0.45f;
+        [Min(0f)]
+        [SerializeField] private float discardShuffleLaunchInterval = 0.16f;
+        [Min(0f)]
+        [SerializeField] private float discardShuffleArcHeight = 0.9f;
+        [Min(0f)]
+        [SerializeField] private float discardShuffleArcSpread = 0.5f;
+        [SerializeField] private Vector3 discardShuffleCardScale = new Vector3(6.6f, 8.8f, 0.198f);
+        [SerializeField] private float discardShuffleRotationZ = -90f;
 
         [Header("Card Play Presentation")]
         [Min(0f)]
@@ -73,12 +97,57 @@ namespace UI
         
         private IUiPlayerHand _playerHand;
         private UiPlayerHandBender _handBender;
+        private UiCardGraveyard _graveyard;
+        private SpriteRenderer _drawPileCoverRenderer;
+        private Coroutine _discardShuffleRoutine;
+        private Vector3 _drawPilePulseBaseScale;
+        private Tween _drawPilePulseTween;
+
+        private sealed class DiscardShuffleFlight
+        {
+            public IUiCard Card;
+            public float LaunchTime;
+            public float ArcHeight;
+            public Vector3 StartPosition;
+            public Vector3 StartScale;
+            public Quaternion StartRotation;
+            public SpriteRenderer CardbackRenderer;
+            public bool Started;
+            public bool Arrived;
+            public bool PileArrivalNotified;
+        }
         
         private void Awake()
         {
             _playerHand = playerHand;
             _handBender = playerHand.GetComponent<UiPlayerHandBender>();
             _playerHand.OnCardSelected += HandleCardSelected;
+
+            _graveyard = gameView != null
+                ? gameView.GetComponentInChildren<UiCardGraveyard>(true)
+                : null;
+            if (_graveyard == null)
+                Debug.LogError("PlayerHandUI: Graveyard is not found under GameView.", this);
+
+            if (drawPilePulseTarget == null && deckPosition != null)
+                drawPilePulseTarget = deckPosition.Find("Content");
+
+            if (drawPilePulseTarget != null)
+            {
+                _drawPilePulseBaseScale = drawPilePulseTarget.localScale;
+                _drawPileCoverRenderer = drawPilePulseTarget.GetComponentInChildren<SpriteRenderer>(true);
+            }
+            else
+                Debug.LogWarning("PlayerHandUI: Draw pile pulse target was not found.", this);
+
+            if (_drawPileCoverRenderer == null)
+                Debug.LogWarning("PlayerHandUI: Draw pile cover renderer was not found; arrival will be counted at the center.", this);
+
+            if (deck != null)
+            {
+                deck.OnDiscardPileShuffled += HandleDiscardPileShuffled;
+                deck.OnDrawPileReceivedCards += HandleDrawPileReceivedCards;
+            }
 
             if (combatController == null)
                 combatController = FindFirstObjectByType<CombatController>();
@@ -187,18 +256,27 @@ namespace UI
 
             IUiCard uiCard = cardObject.GetComponent<IUiCard>();
             playerHand.AddCard(uiCard);
+            OnCardDrawStarted?.Invoke();
         }
         
         public void AddCardsToHand(IReadOnlyList<Card> cards)
         {
             List<Card> cardsCopy = new List<Card>(cards);
-            StartCoroutine(AddCardsToHandRoutine(cardsCopy));
+            StartCoroutine(AddCardsAfterShuffleRoutine(cardsCopy));
         }
 
         public IEnumerator AddCardsToHandAndWait(IReadOnlyList<Card> cards)
         {
             List<Card> cardsCopy = new List<Card>(cards);
-            yield return StartCoroutine(AddCardsToHandRoutine(cardsCopy));
+            yield return StartCoroutine(AddCardsAfterShuffleRoutine(cardsCopy));
+        }
+
+        private IEnumerator AddCardsAfterShuffleRoutine(IReadOnlyList<Card> cards)
+        {
+            while (_discardShuffleRoutine != null)
+                yield return null;
+
+            yield return StartCoroutine(AddCardsToHandRoutine(cards));
         }
 
         private IEnumerator AddCardsToHandRoutine(IReadOnlyList<Card> cards)
@@ -207,8 +285,13 @@ namespace UI
             {
                 AddCardToHand(cards[i]);
 
-                if (i < cards.Count - 1 && cardDrawDelay > 0f)
-                    yield return new WaitForSeconds(cardDrawDelay);
+                if (i < cards.Count - 1)
+                {
+                    if (cardDrawDelay > 0f)
+                        yield return new WaitForSeconds(cardDrawDelay);
+                    else
+                        yield return null;
+                }
             }
         }
         
@@ -365,6 +448,223 @@ namespace UI
             _playerHand.ClearHand();
             _handBender.ResumeBending();
         }
+
+        private void HandleDiscardPileShuffled()
+        {
+            if (_graveyard == null || _graveyard.Cards.Count == 0)
+            {
+                _graveyard?.ClearCards();
+                return;
+            }
+
+            if (_discardShuffleRoutine != null)
+                StopCoroutine(_discardShuffleRoutine);
+
+            _discardShuffleRoutine = StartCoroutine(AnimateDiscardPileIntoDrawPile());
+        }
+
+        private void HandleDrawPileReceivedCards()
+        {
+            PlayDrawPilePulse();
+        }
+
+        private void PlayDrawPilePulse()
+        {
+            if (drawPilePulseTarget == null)
+                return;
+
+            _drawPilePulseTween?.Kill();
+            drawPilePulseTarget.localScale = _drawPilePulseBaseScale;
+            _drawPilePulseTween = drawPilePulseTarget
+                .DOScale(_drawPilePulseBaseScale * drawPilePulseScaleMultiplier, drawPilePulsePhaseDuration)
+                .SetEase(drawPilePulseEase)
+                .SetLoops(2, LoopType.Yoyo)
+                .OnComplete(() =>
+                {
+                    if (drawPilePulseTarget != null)
+                        drawPilePulseTarget.localScale = _drawPilePulseBaseScale;
+                    _drawPilePulseTween = null;
+                });
+        }
+
+        private IEnumerator AnimateDiscardPileIntoDrawPile()
+        {
+            yield return null;
+
+            var cards = new List<IUiCard>(_graveyard.Cards);
+            var flights = new List<DiscardShuffleFlight>(cards.Count);
+            var centerIndex = (cards.Count - 1) * 0.5f;
+
+            for (var i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                if (card == null || card.MonoBehavior == null)
+                    continue;
+
+                var fanOffset = cards.Count <= 1 ? 0f : (i - centerIndex) / centerIndex;
+                flights.Add(new DiscardShuffleFlight
+                {
+                    Card = card,
+                    LaunchTime = i * discardShuffleLaunchInterval,
+                    ArcHeight = Mathf.Max(0f, discardShuffleArcHeight + fanOffset * discardShuffleArcSpread),
+                    Started = false,
+                    Arrived = false
+                });
+            }
+
+            if (flights.Count == 0)
+            {
+                _graveyard.ClearCards();
+                _discardShuffleRoutine = null;
+                yield break;
+            }
+
+            var targetPosition = deckPosition.position;
+            var targetRotation = Quaternion.Euler(0f, 0f, discardShuffleRotationZ);
+            var elapsed = 0f;
+            var remaining = flights.Count;
+
+            while (remaining > 0)
+            {
+                foreach (var flight in flights)
+                {
+                    if (flight.Arrived)
+                        continue;
+
+                    if (flight.Card == null || flight.Card.MonoBehavior == null)
+                    {
+                        if (!flight.Started)
+                            OnDiscardShuffleCardDeparted?.Invoke();
+
+                        flight.Started = true;
+                        flight.Arrived = true;
+                        remaining--;
+                        NotifyDrawPileArrival(flight);
+                        continue;
+                    }
+
+                    if (!flight.Started)
+                    {
+                        if (elapsed < flight.LaunchTime)
+                            continue;
+
+                        var card = flight.Card;
+                        card.Movement.StopMotion();
+                        card.Rotation.StopMotion();
+                        card.Scale.StopMotion();
+                        if (card.Collider != null)
+                            card.Collider.enabled = false;
+
+                        flight.CardbackRenderer = ShowCardbackOnly(card.gameObject);
+
+                        flight.StartPosition = card.transform.position;
+                        flight.StartScale = card.transform.localScale;
+                        flight.StartRotation = card.transform.rotation;
+                        flight.Started = true;
+                        OnDiscardShuffleCardDeparted?.Invoke();
+                    }
+
+                    var progress = Mathf.Clamp01((elapsed - flight.LaunchTime) /
+                                                 Mathf.Max(0.01f, discardShuffleFlightDuration));
+                    var easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+                    var arc = 4f * easedProgress * (1f - easedProgress);
+
+                    flight.Card.transform.position = Vector3.Lerp(flight.StartPosition, targetPosition, easedProgress)
+                                                     + Vector3.up * (flight.ArcHeight * arc);
+                    flight.Card.transform.localScale = Vector3.Lerp(
+                        flight.StartScale,
+                        discardShuffleCardScale,
+                        easedProgress
+                    );
+                    flight.Card.transform.rotation = Quaternion.Slerp(
+                        flight.StartRotation,
+                        targetRotation,
+                        easedProgress
+                    );
+
+                    if (IsCardFullyCovered(flight.CardbackRenderer))
+                        NotifyDrawPileArrival(flight);
+
+                    if (progress < 1f)
+                        continue;
+
+                    flight.Card.transform.position = targetPosition;
+                    flight.Card.transform.localScale = discardShuffleCardScale;
+                    flight.Card.transform.rotation = targetRotation;
+
+                    flight.Arrived = true;
+                    remaining--;
+                    NotifyDrawPileArrival(flight);
+                }
+
+                elapsed += Time.deltaTime;
+                yield return null;
+            }
+
+            _graveyard.ClearCards();
+            _discardShuffleRoutine = null;
+        }
+
+        private bool IsCardFullyCovered(SpriteRenderer cardbackRenderer)
+        {
+            if (cardbackRenderer == null || _drawPileCoverRenderer == null)
+                return false;
+
+            Bounds cardBounds = cardbackRenderer.bounds;
+            Bounds pileBounds = _drawPileCoverRenderer.bounds;
+            return cardBounds.min.x >= pileBounds.min.x &&
+                   cardBounds.max.x <= pileBounds.max.x &&
+                   cardBounds.min.y >= pileBounds.min.y &&
+                   cardBounds.max.y <= pileBounds.max.y;
+        }
+
+        private void NotifyDrawPileArrival(DiscardShuffleFlight flight)
+        {
+            if (flight.PileArrivalNotified)
+                return;
+
+            flight.PileArrivalNotified = true;
+            OnDiscardShuffleCardArrived?.Invoke();
+            PlayDrawPilePulse();
+        }
+
+        private static SpriteRenderer ShowCardbackOnly(GameObject cardRoot)
+        {
+            var root = cardRoot.transform;
+            Transform cardback = null;
+
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child != root && child.name == "Cardback")
+                {
+                    cardback = child;
+                    break;
+                }
+            }
+
+            if (cardback == null)
+            {
+                Debug.LogWarning($"PlayerHandUI: Cardback child was not found on '{cardRoot.name}'.", cardRoot);
+                return null;
+            }
+
+            SpriteRenderer cardbackRenderer = cardback.GetComponent<SpriteRenderer>();
+            if (cardbackRenderer == null)
+            {
+                Debug.LogWarning($"PlayerHandUI: Cardback on '{cardRoot.name}' has no SpriteRenderer.", cardRoot);
+                return null;
+            }
+
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child == root || child == cardback || child.IsChildOf(cardback) || cardback.IsChildOf(child))
+                    continue;
+
+                child.gameObject.SetActive(false);
+            }
+
+            return cardbackRenderer;
+        }
         
         public void DiscardHand()
         {
@@ -378,6 +678,14 @@ namespace UI
 
             if (combatController != null)
                 combatController.OnCombatEnded -= HandleCombatEnded;
+
+            if (deck != null)
+            {
+                deck.OnDiscardPileShuffled -= HandleDiscardPileShuffled;
+                deck.OnDrawPileReceivedCards -= HandleDrawPileReceivedCards;
+            }
+
+            _drawPilePulseTween?.Kill();
         }
         
     }

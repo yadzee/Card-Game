@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 245fdd9faabc46112cae70a6ae608bd6
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Editor/ModernBlurCameraEditor.cs
+  uploadId: 1053246

@@ -1,0 +1,10 @@
+<linker>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime" ignoreIfMissing="1">
+    <type fullname="UnityEngine.Rendering.Universal.Renderer2D" preserve="nothing"><method name="GetRenderer2DData" /></type>
+    <type fullname="UnityEngine.Rendering.Universal.Renderer2DData" preserve="nothing"><method name="get_useCameraSortingLayerTexture" /><method name="get_cameraSortingLayerTextureBound" /></type>
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.2D.Runtime" ignoreIfMissing="1">
+    <type fullname="UnityEngine.Rendering.Universal.Renderer2D" preserve="nothing"><method name="GetRenderer2DData" /></type>
+    <type fullname="UnityEngine.Rendering.Universal.Renderer2DData" preserve="nothing"><method name="get_useCameraSortingLayerTexture" /><method name="get_cameraSortingLayerTextureBound" /></type>
+  </assembly>
+</linker>

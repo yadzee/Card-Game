@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 3ec2f4cf85bb507583e9900c12e1bbf9
+MonoImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Editor/Branding/LeafoBrandPreviewWindow.cs
+  uploadId: 1053246

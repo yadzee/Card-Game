@@ -1,0 +1,435 @@
+[Start | Choose the right effect]
+Start with what you want to blur. Each component has its own Blur Type and Blur Radius.
+
+## One object or background artwork
+Use Modern Blur Sprite for one SpriteRenderer. Use Modern Blur Layers for several sprites on selected Sorting Layers. These filter the artwork itself, so a character drawn in front can stay sharp.
+
+## The whole game image
+Use Modern Blur Camera for fullscreen transitions or blur that reacts to camera movement. It affects everything already drawn by that camera. It does not automatically focus by distance or exclude the player.
+
+## Behind a menu
+Use Modern Blur Image Effect in Backdrop Glass mode on the menu's background Image. Put text and buttons above it in the Canvas. For a new background without an Image component, use Modern Blur Panel.
+
+## One UI icon or picture
+Use Modern Blur Image Effect in Artwork mode on an existing Image. Modern Blur Image is an alternative Graphic for a new UI picture whose soft edges need to extend outside its rectangle.
+
+## An area of the screen placed in the world
+Use Modern Blur Zone. It blurs the captured scene inside a shape, including any character crossing that shape. For a window that must sit behind the player, use a world-space glass Canvas with a capture boundary instead.
+
+See also: Blur one sprite
+See also: Blur background sprites
+See also: Blur behind a UI panel
+See also: Blur a world-space zone
+
+[Start | Requirements and renderer setup]
+The asset targets Unity 6.0 and newer with Universal Render Pipeline (URP). Use the URP package supplied for your editor version. Built-in Render Pipeline and HDRP are not supported. UI effects use Unity UI (uGUI), not UI Toolkit.
+
+Keep Render Graph enabled in URP settings. Unity 6.0–6.2 can also use Compatibility Mode; use Render Graph for Unity 6.3 and newer.
+
+## Which effects need renderer setup?
+Sprite blur, sorting-layer blur and UI Artwork mode work without a renderer feature.
+Fullscreen camera blur, zones and Backdrop Glass need Modern Blur Renderer Feature on the renderer used by the source camera. A Modern Blur Camera component is only needed for fullscreen/movement blur or certain camera-space capture setups.
+
+## Enable the feature
+1. Work outside Play Mode. Confirm a URP asset is assigned in Project Settings > Graphics and that the active Quality level does not override it with a different asset.
+2. For camera blur, select the game Camera and use Tools > Leafo FX > Blur > Scene View > Set Up Camera Blur. This also turns on fullscreen blur.
+3. For a panel or zone, open its Scene capture foldout and click Enable Renderer Feature if shown. This enables capture without turning on fullscreen blur.
+4. If setup cannot edit the renderer, assign an editable Renderer Data asset under Assets to the camera. You can also open that Renderer Data asset and use Add Renderer Feature to add Modern Blur Renderer Feature manually. Keep one active blur feature per renderer.
+5. Save your scene and check Game view.
+
+Renderer Data is shared: cameras using that asset share its feature list. If several cameras or canvases are present, select the intended object explicitly. Assign Source Camera on UI glass rather than relying on the MainCamera tag.
+
+See also: Nothing blurs or the wrong objects blur
+
+[Effects | Blur one sprite]
+Use this for an individual prop, a background plane or a character's artwork.
+
+1. Select a scene object with a SpriteRenderer and a sprite assigned.
+2. Choose Tools > Leafo FX > Blur > Scene View > Set Up Object Blur. Alternatively add Modern Blur Sprite through Add Component > Leafo > Modern 2D Blurs.
+3. Set Blur Type to Gaussian and Blur Radius to 3 as a starting point.
+4. Check Game view. The selected sprite should soften while other objects stay unchanged.
+5. Adjust Blur Radius. It is measured in source sprite pixels, so the same number can look different on sprites with different texture resolutions or scales.
+
+Disable the component to compare live blur with the original. If you previously used Cache to Sprite, restore the source first; the saved image already contains blur.
+
+Simple sprites can spread beyond their original edges without changing their transform or pivot. Sliced and Tiled sprites remain constrained by their existing geometry. Large radii can make fine lines look faint; reduce the radius if important details disappear.
+
+See also: Save a fixed blur to a sprite
+See also: Supported artwork and materials
+
+[Effects | Blur background sprites]
+Use Modern Blur Layers to keep foreground gameplay sharp while softening scenery.
+
+1. Put your scenery on a Sorting Layer such as Background. Sorting Layers control draw order; they are different from the GameObject Layer used by a camera's Culling Mask.
+2. Create an empty scene object and add Modern Blur Layers.
+3. Open Sorting layers and intensity. Click Add rule… and choose Background > All orders.
+4. Set the rule's Blur Strength to 1. In Layer lens, start with Gaussian and Blur Radius 4.
+5. If foreground objects share that Sorting Layer, use Use Order Range and set Order From / To, or put the scenery under a parent and assign that parent to Renderer discovery > Search Within.
+
+## What gets affected?
+A rule's Blur Strength multiplies the component's Blur Radius: radius 8 with strength 0.5 gives radius 4. The first matching rule wins. Move a more specific order-range rule above a general rule for the same layer.
+
+An enabled Modern Blur Sprite overrides the layer rule on that sprite. Give it radius 0 to keep an exception sharp. Objects inside an active Sorting Group are matched using the group's external sorting layer/order, so check the group if the sprite's own settings seem to be ignored.
+
+Search Within left empty searches this component's scene. Include Tilemaps enables supported static Tilemaps. Rescan Every (seconds) controls discovery of added/reparented objects; with 0, use Refresh Renderers or call Refresh() yourself.
+
+Use separate, non-overlapping background hierarchies if you need several layer managers. For a few parallax planes needing different blur types, individual Modern Blur Sprite components are simpler.
+
+See also: Supported artwork and materials
+See also: Pixel art and performance
+
+[Effects | Blur a moving sprite]
+Modern Blur Sprite does not calculate object velocity automatically. Your movement script or animation must change Blur Radius as the object moves.
+
+1. Add Modern Blur Sprite to the moving object.
+2. Choose Directional. Direction (1, 0) gives a horizontal streak; (0, 1) gives a vertical one.
+3. Start with radius 0 at rest and a maximum around 4–8 source pixels during fast movement. Tune this to your artwork.
+4. For continuous changes, enable Smooth Motion Blur if the sprite meets the requirements below.
+5. Return radius to 0 when the object stops.
+
+## Smooth Motion Blur requirements
+Use SpriteRenderer Draw Mode = Simple, a Full Rect mesh, and one sprite occupying its whole texture. Keep it out of Sprite Atlases. A frame sliced out of a sprite sheet does not meet the whole-texture requirement, even if its mesh is Full Rect.
+
+This mode uses an unlit material while drawing the streak. If your sprite needs 2D lighting or a custom material, leave it off. Ineligible sprites use texture filtering instead; the Inspector shows a warning. For frame animation, every frame must meet the requirements to stay on the smooth path.
+
+Pixel-snapped object movement can still step between positions. Smooth Motion Blur smooths the streak, not the object's movement.
+
+See also: Change blur from scripts
+
+[Effects | Blur the whole screen]
+Use this when the entire camera image should soften, such as a transition or a pause-menu background.
+
+1. Select the actual game Camera. With Cinemachine, select the Camera containing the Cinemachine Brain.
+2. Choose Tools > Leafo FX > Blur > Scene View > Set Up Camera Blur.
+3. In Modern Blur Camera > Fullscreen, enable Blur entire frame. Start with Gaussian, Blur Radius 8 and Mix 1.
+4. Compare Mix 0 (sharp) with Mix 1 (full effect). Intermediate values blend between them.
+5. In Resolution and pixel art, try Buffer resolution = Half or Quarter for wider blurs, then check the result at the game's target resolution.
+
+This runs on the camera image before post-processing and overlay UI. A Screen Space Overlay Canvas can keep menu text sharp. UI or characters already rendered into the camera image will blur too.
+
+To keep only the background soft, use sprite/layer blur. To blur only behind a rectangular menu, use Backdrop Glass.
+
+See also: Fade blur with a pause menu
+See also: Blur types
+
+[Effects | Blur during camera movement]
+This effect responds to the rendered Camera's movement, rotation and zoom. It does not detect each object's motion.
+
+1. Set up Modern Blur Camera and its renderer feature.
+2. Enable Blur entire frame, choose Directional, set Mix to 1 and Blur Radius to 0.
+3. Open Motion and animation and enable React To Camera.
+4. Increase Motion Gain until movement produces the desired streak. Motion Smoothing reduces sudden changes while moving.
+5. Stop the camera. With base radius 0, the movement contribution should clear at a complete stop.
+
+Cut Distance is the distance travelled in one rendered frame that counts as a cut. A legitimate fast move larger than this value will reset the effect. Set it above your intended per-frame travel, while keeping it low enough to reject teleports.
+
+Call ResetMotion() after a scripted teleport or camera cut. For Cinemachine, attach blur to the Camera with the Brain, not a virtual camera. Cinemachine is optional.
+
+If the view stays blurred at rest, check that Blur Radius is 0 and that no separate panel, zone or sprite blur is active.
+
+See also: Change blur from scripts
+
+[Effects | Blur behind a UI panel]
+This is the simplest setup for frosted menus with sharp text.
+
+1. Create or select a Canvas using Screen Space Overlay.
+2. Add an Image for the panel background. Keep text and buttons as separate UI objects drawn above it. Use the Image's default material, or a material using UI/Default.
+3. Select that background Image and choose Tools > Leafo FX > Blur > Scene View > Set Up UI Blur.
+4. On Modern Blur Image Effect, confirm Mode = Backdrop Glass. Assign Source Camera to the camera rendering your scene.
+5. Start with Blur Type = Gaussian, Blur Radius = 10, Opacity = 1, Tint Strength = 0 and Noise = 0. Keep the Image Color alpha above zero.
+6. Check Game view. Only the panel area should blur; text and buttons above it should remain sharp.
+
+Increase Tint Strength to mix in the Image's color. Opacity fades the panel effect; it does not change the filter radius. Noise adds grain. The Image's Source Image alpha can shape the glass.
+
+For a new standalone panel, GameObject > UI > Modern Blur Panel creates a blur Graphic. It has its own Color, Mask Sprite and appearance controls. Put it on its own UI object, not on an object already containing an Image.
+
+Set Raycast Target according to your UI: leave it enabled if the panel should block clicks through its area, or disable it if clicks must pass through.
+
+See also: Camera-space and world-space glass
+See also: Glass is blank or captures the wrong background
+
+[Effects | Blur an individual UI image]
+Artwork mode softens the Image's own sprite. It does not blur the scene behind the UI or filter child text.
+
+1. Select an existing uGUI Image with a Source Image assigned.
+2. Add Modern Blur Image Effect.
+3. Choose Mode = Artwork, Blur Type = Gaussian and Blur Radius = 3.
+4. Keep the Image's material on UI/Default. Its usual Image Type, Preserve Aspect and Fill settings remain on the Image component.
+
+No renderer feature or Source Camera is needed in Artwork mode. The image keeps its existing geometry, so the soft edge may stop at its rectangle or mask.
+
+## Let the soft edge extend outside the image
+Create GameObject > UI > Modern Blur Image and assign its Source Image. This is a separate Graphic rather than an add-on for Image; do not add both to one object. It can draw padded artwork outside its RectTransform. A parent Mask or RectMask2D can still clip that edge.
+
+See also: Supported artwork and materials
+
+[Effects | Blur a world-space zone]
+A zone draws blur over the completed scene inside a world-positioned shape. Use it for a local soft-focus area or glass overlay that may affect everything in that area.
+
+1. Create an empty object and add Modern Blur Zone, or use GameObject > 2D Object > Modern Blur Zone.
+2. Choose Shape = Rectangle or Circle. Set Size and position the object in front of the camera's view. Its GameObject Layer must be visible to that camera.
+3. Open Scene capture and enable the renderer feature if requested.
+4. Set Blur Radius to 8 and Appearance > Opacity to 1. Start with Tint alpha 0 and Noise 0.
+5. Adjust Feather for the edge transition. Zone draw order controls overlap with other zones only.
+
+## Use an artwork mask
+Sprite Mask: assign a Mask Sprite asset, or assign a scene SpriteMask in Sprite Mask. With a scene SpriteMask assigned, the zone follows that mask's sprite, transform, pivot and alpha cutoff instead of its own Size. Keep the mask enabled.
+
+Texture Mask: assign Mask Texture and choose the channel containing your mask. Use Luminance for a grayscale image without an alpha channel. White reveals the effect; black hides it.
+
+## Keep foreground objects sharp
+A zone cannot exclude a character simply because the character is on a higher Sorting Layer. It can blur any captured pixels inside its shape. For water artwork alone, use Modern Blur Sprite on the water renderer when its material is compatible. For a window between background and foreground, use a world-space glass Canvas and a capture boundary.
+
+Setting radius to 0 removes the softening but can leave tint, noise or a pixel grid visible. Set Opacity to 0 or disable the zone to remove its whole effect.
+
+See also: Camera-space and world-space glass
+
+[Effects | Camera-space and world-space glass]
+Use this when a glass panel must be rendered by a camera or placed between world objects. First get Backdrop Glass working on an Overlay Canvas; this separates capture setup from panel appearance.
+
+## Set up an existing Canvas
+1. Set the Canvas to Screen Space Camera or World Space. Assign its rendering camera where needed.
+2. Add Modern Blur Image Effect in Backdrop Glass mode to its background Image and assign Source Camera.
+3. Select that Image and run Tools > Leafo FX > Blur > Scene View > Set Up UI Blur.
+4. Read the proposed changes before Apply. Setup may enable a shared renderer capture, add a Sorting Layer, or change the Canvas's sorting layer.
+5. Check Game view with objects behind and in front of the panel.
+
+## With the 2D Renderer
+Camera Sorting Layer Texture captures the background through a chosen Sorting Layer. The glass Canvas must draw on a later Sorting Layer. For example: Background, Glass, Player, in that draw order. Capture through Background; put the Canvas on Glass and the character on Player.
+
+Changing Order in Layer alone does not put a Canvas after a 2D capture on the same Sorting Layer. Use separate Sorting Layers. A nested Canvas inherits its parent's order unless Override Sorting is enabled.
+
+## With Universal Renderer
+The early capture includes opaque scenery and the sky. Same-camera transparent sprites need a configured capture boundary; run Set Up UI Blur so it can propose that setup. A separate UI camera is another option, but it must render after the assigned Source Camera.
+
+Prefer a Sorting Layer boundary over a fine-grained order cutoff when the background uses custom shaders, Sprite Masks or skinned sprites. The order-cutoff path is limited to supported sprite/tile artwork and does not reproduce arbitrary material effects.
+
+See also: Glass is blank or captures the wrong background
+
+[Workflow | Fade blur with a pause menu]
+Choose whether you want to fade the whole scene or just the glass behind your panel. These are separate effects.
+
+## Fullscreen fade
+1. Set up Modern Blur Camera with a nonzero Blur Radius, such as 12.
+2. Keep the menu on a Screen Space Overlay Canvas so its text stays sharp.
+3. Set Mix to 0 for a sharp starting view.
+4. In your menu-open event, call ShowGlobal(float) on the camera component with 0.2 seconds.
+5. In the menu-close event, call HideGlobal(float) with the desired duration.
+
+For a Button's On Click event, drag the Camera GameObject into the event's target slot, choose the method under ModernBlurCamera, and enter the duration. The fades use unscaled time, so they continue when Time.timeScale is 0. They do not pause the game or show/hide the menu itself.
+
+ShowGlobal enables fullscreen blur. HideGlobal fades Mix to 0. Calling FadeTo directly changes Mix but does not enable Blur entire frame.
+
+## Panel-only fade
+Animate Opacity on Modern Blur Image Effect in Backdrop Glass mode or on Modern Blur Panel. Use a CanvasGroup if you also want the menu contents to fade. Set CanvasGroup Interactable and Blocks Raycasts to match your menu's open/closed state; transparency alone does not disable input.
+
+Animate Blur Radius instead if you want the panel to stay visible while its background changes from sharp to soft. Camera ShowGlobal/HideGlobal methods do not control a panel's independent blur.
+
+See also: Change blur from scripts
+
+[Workflow | Save a fixed blur to a sprite]
+Use Cache to Sprite for artwork whose sprite and blur settings will remain fixed. Keep live blur for changing radius, changing direction or frame animation.
+
+1. Save the object in a scene under Assets and leave Play Mode. This action is unavailable in Prefab Mode.
+2. Set the desired effect on Modern Blur Sprite. A matching Modern Blur Layers rule can also supply the settings.
+3. Click Cache to Sprite (Scene Folder) in Modern Blur Sprite, or use the SpriteRenderer component menu > Modern Blur > Cache to Sprite (Scene Folder).
+4. The tool writes a PNG to <scene folder>/<scene name>_BlurSprites and assigns it to the renderer. Save the scene.
+
+For several selected SpriteRenderers, use GameObject > Leafo > Modern Blur > Cache Selected to Sprites.
+
+## Change it later
+Click Restore Source Sprite to unlock live blur settings. Adjust them, then cache again if needed. To return to sharp artwork, restore the source and set radius to 0 or disable the blur component.
+
+Disabling the component alone does not unblur the saved PNG. Undo and Restore Source Sprite do not delete exported files: other objects may still use them. Delete an unused export only after checking its references.
+
+The export preserves the sprite's pixels-per-unit and pivot, and exports secondary textures alongside it. It does not bake renderer tint, lighting, custom material effects or property blocks. Output is 8-bit PNG, so keep HDR effects live. Skinned sprites are not supported by this export.
+
+See also: Pixel art and performance
+
+[Workflow | Edit and preview effects]
+Use Game view to judge the result at your actual camera framing and resolution. Overlay UI is shown there. Use Play Mode to test motion and runtime fades.
+
+## Scene view
+Sprite and layer blur appear on the scene renderers. For fullscreen preview, select Modern Blur Camera and open Preview > Show in Scene View. If prompted, use Enable Blur on Scene View Renderer. Scene view uses the URP asset's default renderer, which may differ from the Game Camera's renderer.
+
+Animate Shader Preview refreshes animated camera blur while editing. It does not run your character movement or menu scripts.
+
+Move and resize sprites with Unity's Transform tools. Resize UI with RectTransform. For zones, use Size and Transform, or move the assigned scene SpriteMask.
+
+## Several objects
+Select matching blur components to edit their shared values in the Inspector. A mixed value means the selected objects currently differ. The Scene view Blur Controls panel exposes a smaller set of controls for selected objects; the Inspector contains the complete settings.
+
+Saved sprites must be restored before editing their blur. If a multi-selection includes a cached sprite, the shared blur controls are disabled until it is restored.
+
+Changes made during Play Mode are normally reverted when you stop. Set final values outside Play Mode and save your scene or prefab.
+
+[Workflow | Change blur from scripts]
+The runtime namespace is Leafo.Modern2DBlurs. Assign component references in the Inspector rather than finding them every frame.
+
+## Example: connect a menu to fullscreen blur
+Save this as PauseBlurEvents.cs, add it to a scene object, and assign the Camera's Modern Blur Camera component to Blur. Configure the camera's radius and renderer feature first. Connect your menu's open and close actions to these public methods. This script controls blur only; your menu code still owns input, visibility and pausing.
+
+```csharp
+using UnityEngine;
+using Leafo.Modern2DBlurs;
+
+public sealed class PauseBlurEvents : MonoBehaviour
+{
+    [SerializeField] ModernBlurCamera blur;
+    [SerializeField, Min(0)] float fadeSeconds = 0.2f;
+
+    public void OpenMenu()
+    {
+        if (blur) blur.ShowGlobal(fadeSeconds);
+    }
+
+    public void CloseMenu()
+    {
+        if (blur) blur.HideGlobal(fadeSeconds);
+    }
+}
+```
+
+## Useful runtime controls
+ModernBlurSprite: change radius, algorithm and direction. Radius 0 keeps that sprite sharp even when it matches a layer rule. Restore cached artwork in the editor before using live animation.
+
+ModernBlurCamera: change settings.radius, settings.mix or settings.reactToCamera. ShowGlobal(seconds) enables the effect and fades it in; HideGlobal(seconds) fades it out. ResetMotion() clears movement history after a cut.
+
+ModernBlurZone, ModernBlurPanel and ModernBlurImageEffect: change radius for softness and opacity for visibility of zone/glass effects. ModernBlurImageEffect.mode chooses Artwork or BackdropGlass. Its opacity field applies to glass; use the Image color alpha to fade Artwork mode.
+
+ModernBlurLayers: change radius or the rules in layers. Call Refresh() after scripted hierarchy changes when automatic rescanning is disabled. Sorting-layer rules use SortingLayer IDs, not layer names or GameObject layer indices.
+
+Use unscaled delta time for your own blur animations if they must keep running while the game is paused. Changing these component values updates the live effect; repeatedly reinstalling the renderer feature is unnecessary.
+
+[Reference | Blur types]
+Gaussian: an even soft blur. Start here for backgrounds and subtle UI glass.
+Dual Kawase: a broad soft blur, useful for large menu backdrops and fullscreen transitions.
+Directional: a streak along Direction. Suitable for movement effects; it does not move or track objects by itself.
+Radial: a zoom-like streak around Blur Center. It is not a spinning blur. Sharp center protects the middle area.
+Bokeh: emphasizes bright points with a Disc or Hexagon Aperture. It is an artistic filter, not depth-based camera focus.
+
+## Shared controls
+Blur Radius controls spread. Sprite, layer and UI artwork radii use source sprite pixels. Camera, zone and backdrop-glass radii use screen pixels. Compare at your target resolution rather than copying the same number between these effects.
+
+Filter Quality trades sampling cost for smoothness. Start with Balanced. Performance uses a lower budget; High is useful if visible sampling artifacts remain. Fullscreen quality also changes its effective buffer resolution.
+
+Blur Shape is available for Gaussian, Dual Kawase and Bokeh: 1 is round, above 1 stretches horizontally, below 1 stretches vertically.
+
+Blur Center uses normalized coordinates: (0.5, 0.5) is the middle. Highlight threshold selects which brightness values receive extra Bokeh weight; Highlight gain controls the extra weight. Thresholds above 1 need real HDR highlights and HDR enabled on the source Camera and URP asset. An ordinary white PNG does not provide brightness above 1.
+
+## Strength and visibility
+Mix blends fullscreen blur with the sharp image. Blur Strength on a layer rule scales its radius. Opacity blends a panel/zone effect over the scene. These controls serve different purposes; changing the camera's Mix does not fade independent sprite blur or UI glass.
+
+[Reference | Supported artwork and materials]
+## Sprites
+Ordinary unskinned SpriteRenderers and frame-swapped sprites use texture filtering. Packed sprites and tight meshes use this path too. Smooth Motion Blur has stricter whole-texture, Full Rect and unlit requirements; see Blur a moving sprite.
+
+Sprite Skin / bone-deformed sprites are not supported by the artwork-filtering path or Cache to Sprite. Use a camera or screen-region effect if the already-rendered character should blur.
+
+Sliced and Tiled sprites keep their original geometry and may clip the soft edge. Custom shaders that depend on the original atlas UV layout, texture dimensions or vertex data may not work with generated blurred sprites. Test those materials on one object before applying a layer-wide effect.
+
+## Tilemaps
+Modern Blur Layers can include static Tilemaps. A map containing animated cells keeps its original rendering. Tilemap filtering does not add margins beyond each tile's geometry, so inspect cell boundaries at larger radii.
+
+## UI
+Modern Blur Image Effect requires a uGUI Image using UI/Default. Modern Blur Image and Modern Blur Panel are standalone uGUI Graphics. UI Toolkit, TextMeshPro text filtering and arbitrary custom UI shaders are not handled by these artwork components. TextMeshPro text can remain sharp above a glass panel as ordinary UI content.
+
+## Scene capture
+Fullscreen blur filters the already-rendered image and cannot recover an individual object's pixels afterward. Zones also work on captured pixels. Use sprite/layer filtering when you need object-level exclusions.
+
+See also: Camera-space and world-space glass
+
+[Reference | Pixel art and performance]
+## Pixel art
+For fullscreen blur, enable Pixel Art under Resolution and pixel art and set Pixel Height to the desired sampling grid height. On Modern Blur Image Effect in Backdrop Glass mode, use Pixel Art Grid and Grid Height. Panels and zones expose Pixel Art and Pixel Height directly.
+
+The grid controls sample positions; it does not keep blurred pixels sharp or change your project's camera resolution. Check the effect at the intended output resolution and integer scale. Point-filtered artwork and a Pixel Perfect Camera can preserve the surrounding pixel-art presentation, but blur deliberately softens detail.
+
+## Reduce the cost
+Start with Balanced quality and the smallest radius that achieves the look.
+
+For fullscreen effects, lower Buffer resolution before adding more blur passes. For zones and glass, reduce the covered screen area and avoid stacking large overlapping panels; their cost increases with coverage and quality. The camera's Buffer resolution does not set the independent panel/zone filter quality.
+
+For fixed sprite artwork, Cache to Sprite avoids generating a live filtered texture. Animated sprites and frequently changing radii can require new results. Many objects sharing the same sprite and settings can reuse filtered artwork; many unique sprites/settings need more memory and filtering work.
+
+For layers, use Search Within to limit the hierarchy. Increase Rescan Every (seconds), or set it to 0 and call Refresh() when needed, if your scene structure rarely changes.
+
+Profile a player build on the target device at the target resolution. A small sprite, a fullscreen Bokeh effect and several overlapping glass panels have different costs.
+
+[Reference | Example scenes]
+Open Tools > Leafo FX > Blur > Demo Scenes to compare effects before setting them up in your own scene. Use Game view and press Play for animated examples. Save your current scene before switching.
+
+Platformer Blur Scene: background softness while foreground gameplay stays readable.
+Topdown Blur Scene: selecting scenery with sorting-layer and order rules.
+Moving Objects Scene: directional blur on moving sprites.
+Camera Blur Scene: camera movement triggering fullscreen blur.
+Blur Types Scene: the five algorithms shown side by side with labels.
+UI Blur Scene: a frosted menu with sharp controls.
+Zones Blur Scene: rectangle, circle and artwork masks. The colored outlines are only a demo aid, not a required part of the effect.
+
+Camera, UI and zone examples need the renderer feature. Opening them through the menu offers installation if it is missing. Show original / Show blur compares effects in scenes that provide those buttons.
+
+You do not need to copy the demo controller, water or movement scripts into your game. Add the blur component that matches your task to your own objects.
+
+[Help | Nothing blurs or the wrong objects blur]
+## Nothing changes
+1. Confirm the target is active and the blur component is enabled. Start with Gaussian and a clearly visible nonzero radius.
+2. For a sprite, assign its SpriteRenderer sprite. For UI Artwork, assign Source Image and use UI/Default.
+3. For camera blur, enable Blur entire frame and set Mix above 0. For a zone or glass panel, set Opacity above 0; also check the UI Graphic's Color alpha.
+4. Camera, zone and glass effects require the feature on the renderer actually used by the source Camera. Check the active Quality level and the Camera's Renderer selection.
+5. Read Console shader/compile errors first. A pink material usually means its shader cannot run or the project is using the wrong pipeline.
+
+## Layer rules affect the wrong sprites
+Check Sorting Layer, Use Order Range and Search Within. Check any parent Sorting Group. A Modern Blur Sprite component takes priority over layer rules, even with radius 0. The first matching layer rule wins.
+
+## The player blurs too
+Fullscreen blur affects the camera image. A zone affects all captured pixels inside its shape. Switch to background sprite/layer blur, or use glass with a capture boundary if it must sit between background and player.
+
+## Game view works but Scene view does not
+Enable Show in Scene View on Modern Blur Camera and install the feature on the URP default renderer if prompted. Use Game view for Overlay UI.
+
+See also: Requirements and renderer setup
+See also: Glass is blank or captures the wrong background
+
+[Help | Glass is blank or captures the wrong background]
+## The panel is invisible
+Check Source Camera, Blur Radius, Opacity, Graphic Color alpha and CanvasGroup alpha. Confirm the camera is enabled and renders the scene. For a mask-shaped panel or zone, confirm its sprite/texture is assigned and the selected mask channel contains visible values.
+
+## The panel shows color but no scenery
+Set Tint Strength to 0 while diagnosing. Open Scene capture and check the selected source camera and renderer feature. For an Image, confirm Mode = Backdrop Glass and the material uses UI/Default.
+
+Temporarily try a Screen Space Overlay Canvas. If that works, the panel's appearance is valid and the camera-space capture order needs configuration.
+
+## Transparent sprites are missing from the glass
+With Universal Renderer, an early capture can contain opaque scenery but omit later transparent sprites. Select the glass Image and run Set Up UI Blur to configure the capture boundary, or render the UI with a later camera.
+
+With the 2D Renderer, check that Camera Sorting Layer Texture includes the desired background and that the glass Canvas draws on a later Sorting Layer. Multiple cameras sharing that renderer share its capture boundary.
+
+## Text is blurred or buttons cannot be clicked
+Keep text and buttons separate from the blurred Image and drawn above it. If fullscreen blur is active, place the menu on an Overlay Canvas to keep it out of the camera image. Check Graphic Raycast Target, CanvasGroup Interactable/Blocks Raycasts and the scene's EventSystem for input problems.
+
+See also: Blur behind a UI panel
+See also: Camera-space and world-space glass
+
+[Help | Blur edges, movement and saved sprites]
+## Soft edges are cut off
+Check SpriteRenderer Draw Mode, UI masks and the component choice. Simple sprite blur adds room around artwork; Sliced/Tiled sprites and an existing UI Image retain their geometry. For a new UI image with an outward soft edge, use Modern Blur Image. A parent UI mask can still clip it.
+
+## Moving blur changes in steps
+Use Smooth Motion Blur only with an eligible whole-texture Full Rect sprite. Otherwise texture-filtered sprite radius is quantized in quarter-pixel steps. Pixel snapping can also step the object's position independently of blur.
+
+## Camera blur disappears during a fast move
+The per-frame displacement may exceed Cut Distance and be treated as a camera cut. Increase that threshold for intended fast travel. Call ResetMotion() for deliberate cuts.
+
+## Saved blur cannot be edited or stays visible when disabled
+Cache to Sprite assigned a PNG with blur already in its pixels. Use Restore Source Sprite before changing live blur. To make it sharp, restore first and set radius to 0 or disable the component. If a matching layer rule still applies, leave Modern Blur Sprite enabled with radius 0 to override it.
+
+## Cache to Sprite does nothing
+Exit Play Mode and Prefab Mode, save the scene under Assets, assign an unskinned source sprite and use a nonzero blur radius. Check the Console for an export error. Restoring or undoing the assignment does not delete the exported files.
+
+See also: Save a fixed blur to a sprite
+
+[Help | Support]
+For help or feature requests, use the Discord button in a blur Inspector.
+
+For a bug report, include your Unity and URP versions, renderer type, blur component, steps to reproduce, Console errors and a screenshot. If possible, reproduce it with one camera and one affected object in a small scene. This makes it easier to distinguish effect settings from the rest of the project.

@@ -1,0 +1,11 @@
+{
+  "name": "Leafo.Modern2DBlurs.SceneControls.Editor",
+  "rootNamespace": "Leafo.Modern2DBlurs.SceneEditing",
+  "references": [
+    "Leafo.Modern2DBlurs"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": false
+}

@@ -13,6 +13,9 @@ namespace Gameplay.Deck
         private const int HandMaxCapacity = 10;
         public IReadOnlyList<Card> Hand => _handDeck;
 
+        public event System.Action OnDiscardPileShuffled;
+        public event System.Action OnDrawPileReceivedCards;
+
         public CardData strikeCardData;
         public CardData defenceCardData;
         public CardData bashCardData;
@@ -27,18 +30,16 @@ namespace Gameplay.Deck
             _discardPile = new List<Card>();
             _handDeck = new List<Card>();
 
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 3; i++)
             {
                 _drawPile.Add(new Card(strikeCardData));
             }
 
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 2; i++)
             {
                 _drawPile.Add(new Card(defenceCardData));
             }
 
-            _drawPile.Add(new Card(bashCardData));
-            _drawPile.Add(new Card(bashCardData));
             Shuffle(_drawPile);
         }
 
@@ -82,6 +83,9 @@ namespace Gameplay.Deck
 
         public void DiscardHand()
         {
+            if (_handDeck.Count == 0)
+                return;
+
             _discardPile.AddRange(_handDeck);
             _handDeck.Clear();
             Debug.Log($"In discardPile remain  {_discardPile.Count} cards");
@@ -118,6 +122,7 @@ namespace Gameplay.Deck
             _discardPile.Clear();
 
             Debug.Log("Shuffling discard into draw pile");
+            OnDiscardPileShuffled?.Invoke();
         }
         
         private void Shuffle(List<Card> cards)
@@ -135,6 +140,7 @@ namespace Gameplay.Deck
         public void AddRewardCard(CardData cardData)
         {
             _drawPile.Add(new Card(cardData));
+            OnDrawPileReceivedCards?.Invoke();
 
             Debug.Log($"Reward added to draw pile: {cardData.Name}");
             Debug.Log($"Current draw pile size: {_drawPile.Count}");

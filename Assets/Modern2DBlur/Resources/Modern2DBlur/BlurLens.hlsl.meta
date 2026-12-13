@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 8773862c98234f24149626cef9ca7bc9
+ShaderIncludeImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 425324
+  packageName: Modern 2D Blur
+  packageVersion: 1.0
+  assetPath: Assets/Modern2DBlur/Resources/Modern2DBlur/BlurLens.hlsl
+  uploadId: 1053246

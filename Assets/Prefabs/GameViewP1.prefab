@@ -598,6 +598,7 @@ GameObject:
   - component: {fileID: 2144038176815076904}
   - component: {fileID: 2144038176815076907}
   - component: {fileID: 93264015910921602}
+  - component: {fileID: 2144038176815076912}
   m_Layer: 0
   m_Name: Graveyard
   m_TagString: Untagged
@@ -692,6 +693,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   graveyardPosition: {fileID: 2144038176815076911}
+  coverRenderer: {fileID: 698404942940770957}
 --- !u!114 &2144038176815076907
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -706,6 +708,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   graveyardPosition: {fileID: 2144038176815076911}
   parameters: {fileID: 11400000, guid: f79f21692e2d8a746b39e9a2eadfd5df, type: 2}
+--- !u!114 &2144038176815076912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2144038176815076910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a491d509d2244fa9e66a5a7b291facd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UI.DiscardPilePulse
+  pulseTarget: {fileID: 2144038176305545777}
+  pulseScaleMultiplier: 1.18
+  pulsePhaseDuration: 0.12
+  pulseEase: 9
 --- !u!1 &2144038176903651576
 GameObject:
   m_ObjectHideFlags: 0
