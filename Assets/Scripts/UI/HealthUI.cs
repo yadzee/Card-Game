@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ namespace UI
         [SerializeField] private TMP_Text healthText;
         [SerializeField] private Player player;
         [SerializeField] private Image healthFill;
+        [SerializeField] private CanvasGroup displayGroup;
 
         [Header("Block UI")]
         [SerializeField] private Image blockIcon;
@@ -112,6 +114,51 @@ namespace UI
                 blockIcon.gameObject.SetActive(hasBlock);
 
             healthFill.color = hasBlock ? blockHealthColor : _normalHealthColor;
+        }
+
+        public void ShowDeadHealth()
+        {
+            healthText.text = "— / —";
+            blockIcon.gameObject.SetActive(false);
+            blockText.gameObject.SetActive(false);
+        }
+
+        public void HideHealthDisplay()
+        {
+            if (healthText != null)
+                healthText.gameObject.SetActive(false);
+            if (healthFill != null)
+                healthFill.gameObject.SetActive(false);
+        }
+
+        public IEnumerator FadeOutHealthDisplay(float duration)
+        {
+            if (displayGroup == null)
+            {
+                HideHealthDisplay();
+                yield break;
+            }
+
+            displayGroup.interactable = false;
+            displayGroup.blocksRaycasts = false;
+            float startAlpha = displayGroup.alpha;
+
+            if (duration <= 0f)
+                displayGroup.alpha = 0f;
+            else
+            {
+                float elapsed = 0f;
+                while (elapsed < duration)
+                {
+                    elapsed += Time.deltaTime;
+                    displayGroup.alpha = Mathf.Lerp(startAlpha, 0f, Mathf.Clamp01(elapsed / duration));
+                    yield return null;
+                }
+
+                displayGroup.alpha = 0f;
+            }
+
+            HideHealthDisplay();
         }
 
         private void OnDisable()

@@ -9,6 +9,7 @@ namespace Gameplay.Animation
         [SerializeField] private float knockbackDistance = 0.3f;
         [SerializeField] private float knockbackDuration = 0.15f;
         [SerializeField] private float returnDuration = 0.2f;
+        [SerializeField, Min(1f)] private float lethalHitDurationMultiplier = 3f;
 
         [Header("Movement Curves")]
         [SerializeField] private AnimationCurve knockbackCurve =
@@ -24,12 +25,16 @@ namespace Gameplay.Animation
             _startPosition = transform.localPosition;
         }
 
-        public void PlayHitReaction(Transform attacker)
+        public void PlayHitReaction(Transform attacker, bool lethalHit = false)
         {
-            StartCoroutine(HitReaction(attacker));
+            float durationMultiplier = lethalHit
+                ? lethalHitDurationMultiplier
+                : 1f;
+
+            StartCoroutine(HitReaction(attacker, durationMultiplier));
         }
 
-        private IEnumerator HitReaction(Transform attacker)
+        private IEnumerator HitReaction(Transform attacker, float durationMultiplier)
         {
             Vector3 worldDirection =
                 (transform.position - attacker.position).normalized;
@@ -43,14 +48,14 @@ namespace Gameplay.Animation
             yield return MoveTo(
                 _startPosition,
                 knockbackPosition,
-                knockbackDuration,
+                knockbackDuration * durationMultiplier,
                 knockbackCurve
             );
 
             yield return MoveTo(
                 knockbackPosition,
                 _startPosition,
-                returnDuration,
+                returnDuration * durationMultiplier,
                 returnCurve
             );
 

@@ -45,6 +45,12 @@ namespace UI
             new Keyframe(1f, 1f)
         );
 
+        [Header("Defeat End-Turn Exit")]
+        [Min(0f)]
+        [SerializeField] private float defeatExitDuration = 0.45f;
+        [Min(0f)]
+        [SerializeField] private float defeatExitPadding = 80f;
+
         private Vector2 _endTurnTargetPosition;
         private Vector2 _endTurnStartPosition;
         private int _activeAnimations;
@@ -130,6 +136,45 @@ namespace UI
 
             if (deckPiles != null)
                 deckPiles.SetCombatInteractable(ready);
+        }
+
+        public IEnumerator PlayDefeatEndTurnExit()
+        {
+            if (endTurnButtonGroup == null || endTurnButtonRect == null)
+                yield break;
+
+            endTurnButtonGroup.interactable = false;
+            endTurnButtonGroup.blocksRaycasts = false;
+
+            var parentRect = endTurnButtonRect.parent as RectTransform;
+            if (parentRect == null || defeatExitDuration <= 0f)
+            {
+                endTurnButtonGroup.alpha = 0f;
+                yield break;
+            }
+
+            Vector2 startPosition = endTurnButtonRect.anchoredPosition;
+            Vector2 targetPosition = startPosition + Vector2.right *
+                (parentRect.rect.width + endTurnButtonRect.rect.width + defeatExitPadding);
+            float startAlpha = endTurnButtonGroup.alpha;
+            float elapsed = 0f;
+
+            while (elapsed < defeatExitDuration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / defeatExitDuration);
+                float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+                endTurnButtonRect.anchoredPosition = Vector2.LerpUnclamped(
+                    startPosition,
+                    targetPosition,
+                    easedProgress
+                );
+                endTurnButtonGroup.alpha = Mathf.Lerp(startAlpha, 0f, easedProgress);
+                yield return null;
+            }
+
+            endTurnButtonRect.anchoredPosition = targetPosition;
+            endTurnButtonGroup.alpha = 0f;
         }
 
         private bool HasRequiredReferences()

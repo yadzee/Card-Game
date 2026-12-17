@@ -32,6 +32,11 @@ namespace Gameplay.Characters
 
         private int _currentEnergy;
 
+        [Header("Defeat Sequence Test")]
+        [Tooltip("Temporary Play Mode shortcut for testing the defeat sequence. Disable it after verification.")]
+        [SerializeField] private bool enableDefeatSequenceTestKey = true;
+        [SerializeField] private KeyCode defeatSequenceTestKey = KeyCode.F10;
+
         public int CurrentEnergy
         {
             get => _currentEnergy;
@@ -82,6 +87,15 @@ namespace Gameplay.Characters
 
         private void Update()
         {
+            if (enableDefeatSequenceTestKey &&
+                Input.GetKeyDown(defeatSequenceTestKey) &&
+                !_isDead)
+            {
+                Debug.Log("Defeat sequence test key pressed: applying lethal damage.", this);
+                TakeDamage(CurrentHealth + Block);
+                return;
+            }
+
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 if (!_isDead)

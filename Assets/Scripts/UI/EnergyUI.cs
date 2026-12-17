@@ -68,6 +68,7 @@ namespace UI
         private Vector3 _initialScale;
         private Color _initialTextColor;
         private Vector3 _initialIconPosition;
+        private Vector2 _initialAnchoredIconPosition;
         private CanvasGroup _introCanvasGroup;
         private Vector2 _introTargetPosition;
         private Vector2 _introStartPosition;
@@ -97,6 +98,7 @@ namespace UI
 
             _initialScale = energyIcon.transform.localScale;
             _initialIconPosition = energyIcon.transform.localPosition;
+            _initialAnchoredIconPosition = energyIcon.rectTransform.anchoredPosition;
             _initialTextColor = energyText.color;
             _introCanvasGroup = energyIcon.GetComponent<CanvasGroup>();
 
@@ -226,7 +228,7 @@ namespace UI
             if (parentRect == null)
                 return;
 
-            _introTargetPosition = energyRect.anchoredPosition;
+            _introTargetPosition = _initialAnchoredIconPosition;
             _introStartPosition = _introTargetPosition + Vector2.left *
                 (parentRect.rect.width + energyRect.rect.width + introOffscreenPadding);
 
@@ -298,9 +300,13 @@ namespace UI
             if (parentRect == null)
                 yield break;
 
-            var startPosition = energyGroup.anchoredPosition;
-            var targetPosition = startPosition + Vector2.left *
-                (parentRect.rect.width + energyGroup.rect.width + victoryExitPadding);
+            Vector2 targetPosition;
+            if (!TryGetOffscreenAnchoredPosition(energyGroup, parentRect, out targetPosition))
+            {
+                Vector2 start = energyGroup.anchoredPosition;
+                targetPosition = start + Vector2.left *
+                    (parentRect.rect.width + energyGroup.rect.width + victoryExitPadding);
+            }
 
             while ((energyGroup.anchoredPosition - targetPosition).sqrMagnitude > 0.01f)
             {
@@ -313,6 +319,53 @@ namespace UI
             }
 
             energyGroup.anchoredPosition = targetPosition;
+        }
+
+        private bool TryGetOffscreenAnchoredPosition(RectTransform item, RectTransform parent, out Vector2 anchoredPosition)
+        {
+            anchoredPosition = item.anchoredPosition;
+            Canvas canvas = energyIcon != null && energyIcon.canvas != null
+                ? energyIcon.canvas.rootCanvas
+                : GetComponentInParent<Canvas>()?.rootCanvas;
+            if (canvas == null)
+                return false;
+
+            Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            Rect screenRect = canvas.pixelRect;
+            if (screenRect.width <= 0f || screenRect.height <= 0f)
+                return false;
+
+            Vector3[] corners = new Vector3[4];
+            item.GetWorldCorners(corners);
+            float left = float.PositiveInfinity;
+            float right = float.NegativeInfinity;
+            for (int i = 0; i < corners.Length; i++)
+            {
+                float x = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[i]).x;
+                left = Mathf.Min(left, x);
+                right = Mathf.Max(right, x);
+            }
+
+            Vector2 pivotScreenPosition = RectTransformUtility.WorldToScreenPoint(uiCamera, item.position);
+            float paddingPixels = victoryExitPadding * Mathf.Max(0.01f, canvas.scaleFactor);
+            Vector2 targetScreenPosition = new Vector2(
+                screenRect.xMin - (right - left) * 0.5f - paddingPixels,
+                pivotScreenPosition.y
+            );
+
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    parent,
+                    targetScreenPosition,
+                    uiCamera,
+                    out Vector2 targetLocalPosition))
+                return false;
+
+            Vector2 anchorMinPosition = parent.rect.min + Vector2.Scale(parent.rect.size, item.anchorMin);
+            Vector2 anchorMaxPosition = parent.rect.min + Vector2.Scale(parent.rect.size, item.anchorMax);
+            Vector2 anchorReferencePosition = anchorMinPosition +
+                Vector2.Scale(anchorMaxPosition - anchorMinPosition, item.pivot);
+            anchoredPosition = targetLocalPosition - anchorReferencePosition;
+            return true;
         }
 
         private IEnumerator TurnStartAnimation()

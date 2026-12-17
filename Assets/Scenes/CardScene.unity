@@ -1077,6 +1077,7 @@ MonoBehaviour:
   knockbackDistance: 0.4
   knockbackDuration: 0.15
   returnDuration: 0.2
+  lethalHitDurationMultiplier: 4
   knockbackCurve:
     serializedVersion: 2
     m_Curve:
@@ -1459,7 +1460,7 @@ MonoBehaviour:
   wiggleDistance: 8
   wiggleCycles: 3
   insufficientEnergyColor: {r: 1, g: 0, b: 0, a: 1}
-  victoryExitDelay: 1.1
+  victoryExitDelay: 0.2
   victoryExitSpeed: 1500
   victoryExitPadding: 40
   introEntranceDelay: 4
@@ -2985,6 +2986,7 @@ GameObject:
   - component: {fileID: 594188329}
   - component: {fileID: 594188331}
   - component: {fileID: 594188332}
+  - component: {fileID: 777000001}
   m_Layer: 0
   m_Name: CombatController
   m_TagString: Untagged
@@ -3016,6 +3018,7 @@ MonoBehaviour:
   energyUI: {fileID: 222629504}
   turnNotificationUI: {fileID: 1314185624}
   combatIntroSequence: {fileID: 594188332}
+  lastChanceDefeatSequence: {fileID: 777000001}
   rewardController: {fileID: 1554128846}
   enemyAnimationController: {fileID: 1201599790}
   playerAnimationController: {fileID: 151074039}
@@ -3036,6 +3039,8 @@ MonoBehaviour:
     duration: 0.8
   useDeathCameraShake: 1
   deathShakePreset: 2
+  usePlayerDeathCameraShake: 1
+  playerDeathShakePreset: 2
 --- !u!4 &594188330
 Transform:
   m_ObjectHideFlags: 0
@@ -3213,6 +3218,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  defeatExitDuration: 0.45
+  defeatExitPadding: 80
 --- !u!114 &614760733 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7298798168462864441, guid: c2a0b37eba1251a46a64e392446365df, type: 3}
@@ -3837,6 +3844,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 291bfcb97c654834fad66ec510a46bf7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
+  enableDefeatSequenceTestKey: 1
+  defeatSequenceTestKey: 291
 --- !u!4 &707346250
 Transform:
   m_ObjectHideFlags: 0
@@ -4035,6 +4044,199 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 759636377}
   m_CullTransparentMesh: 1
+--- !u!114 &777000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 594188328}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41a369d20e1d4c8daafbf56e35f5aa2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI.LastChanceDefeatSequence
+  cardPrefab: {fileID: 3245573509686006908, guid: 669389ae861a45f4db2010a2f4a352ff, type: 3}
+  playerHandUI: {fileID: 1112883159}
+  energyUI: {fileID: 222629504}
+  deckPiles: {fileID: 594188331}
+  combatIntro: {fileID: 594188332}
+  playerHealthUI: {fileID: 1556036307}
+  enemyStatusGroup: {fileID: 1341966853}
+  enemyIntentUI: {fileID: 910000009}
+  playerAnchor: {fileID: 151074037}
+  playerSprite: {fileID: 151074038}
+  enemyTarget: {fileID: 1201599788}
+  foregroundCanvas: {fileID: 683981468}
+  sceneCamera: {fileID: 330585545}
+  arenaBackground: {fileID: 1429444068}
+  backgroundDarkenDuration: 2
+  backgroundDarkness: 1
+  backgroundDarkenEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  enemyCombatUiFadeDuration: 0.3
+  handExitDelay: 0.8
+  postHandExitPause: 1.5
+  cardTitle: "\u041F\u041E\u0421\u041B\u0415\u0414\u041D\u0418\u0419 \u0428\u0410\u041D\u0421"
+  cardDescription: "\u041F\u0443\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
+  cardEnergy: 3
+  cardDetailsRevealDuration: 0.4
+  cardApproachDelay: 0
+  cardGrowDuration: 3.5
+  cardPeakScale: 1.12
+  cardCenterViewportY: 0.5
+  cardAppearDuration: 2.5
+  heroResistanceDuration: 1
+  heroResistanceVibrationAmplitude: 0.1
+  heroResistanceVibrationFrequency: 10
+  heroResistanceDriftFraction: 0.025
+  heroSuctionDuration: 0.2
+  cardSuctionTargetOffset: {x: 0, y: 0, z: 0}
+  heroSuctionEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0.25
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.25
+      value: 0.12
+      inSlope: 0.7
+      outSlope: 1.2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cardSuctionDarkness: 0.395
+  cardRevealFlashDuration: 0.22
+  cardRevealFlashPeak: 0.95
+  characterRevealDuration: 0.16
+  cardEntryDuration: 3.5
+  titleRevealDelay: 0
+  titleRevealDuration: 0.18
+  descriptionRevealDelay: 0.62
+  descriptionCharactersPerSecond: 9
+  cardPauseAtCenter: 0
+  cardFlightDuration: 0.72
+  cardFlightKeyframes:
+  - time: 0
+    pathOffset: {x: 0, y: 0}
+    scaleMultiplier: 1
+    rotationOffset: {x: 0, y: 0, z: 0}
+    alpha: 1
+  - time: 0.5
+    pathOffset: {x: 0, y: 5}
+    scaleMultiplier: 0.5
+    rotationOffset: {x: 15, y: 15, z: 10}
+    alpha: 1
+  - time: 0.72
+    pathOffset: {x: 0, y: 4.032}
+    scaleMultiplier: 0.28
+    rotationOffset: {x: 35, y: 35, z: 20}
+    alpha: 1
+  - time: 1
+    pathOffset: {x: 2, y: 0}
+    scaleMultiplier: 0
+    rotationOffset: {x: 100, y: 100, z: 120}
+    alpha: 0
+  cardFlightEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 3
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cardFlightRotationEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.9944458
+      value: 0.49523926
+      inSlope: 1
+      outSlope: 1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cardImpactOffset: 0.1
+  resultMessage: "\u0417\u0410\u0411\u0415\u0413 \u041E\u041A\u041E\u041D\u0427\u0415\u041D"
+  resultFadeDuration: 0.45
+  controlsRevealDelay: 1.5
+  disabledExitLabel: "\u0412\u044B\u0439\u0442\u0438"
+  restartLabel: "\u041D\u0430\u0447\u0430\u0442\u044C \u0431\u043E\u0439 \u0437\u0430\u043D\u043E\u0432\u043E"
+  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.82}
+  restartButtonColor: {r: 0.72, g: 0.47, b: 0.25, a: 1}
+  disabledButtonColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.7}
+  resultFontSize: 46
 --- !u!1 &822479217
 GameObject:
   m_ObjectHideFlags: 0
@@ -5247,7 +5449,7 @@ MonoBehaviour:
   cardPlayEchoDelay: 0.1
   victoryExitDelay: 0
   victoryLiftHeight: 0.6
-  victoryLiftSpeed: 5
+  victoryLiftSpeed: 8.5
   victoryExitSpeed: 45
   victoryExitPadding: 0.05
 --- !u!4 &1112883160
@@ -7048,6 +7250,7 @@ MonoBehaviour:
   healthText: {fileID: 583679086}
   player: {fileID: 707346249}
   healthFill: {fileID: 468635427}
+  displayGroup: {fileID: 957197568}
   blockIcon: {fileID: 1221388151}
   blockText: {fileID: 166578163}
   blockHealthColor: {r: 0.2509804, g: 0.6509804, b: 0.9490196, a: 1}

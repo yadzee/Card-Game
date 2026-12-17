@@ -28,6 +28,7 @@ namespace Gameplay.Combat
         [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
         [SerializeField] private CombatIntroSequence combatIntroSequence;
+        [SerializeField] private LastChanceDefeatSequence lastChanceDefeatSequence;
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
         [SerializeField] private PlayerAnimationController playerAnimationController;
@@ -62,7 +63,13 @@ namespace Gameplay.Combat
         [SerializeField] private CameraShake.ShakePreset deathShakePreset =
             CameraShake.ShakePreset.Heavy;
 
+        [Header("Player Death Camera Shake")]
+        [SerializeField] private bool usePlayerDeathCameraShake = true;
+        [SerializeField] private CameraShake.ShakePreset playerDeathShakePreset =
+            CameraShake.ShakePreset.Heavy;
+
         private CombatState _combatState;
+        private bool _combatEndNotified;
         public event Action<CombatState> OnCombatEnded;
 
         private void Awake()
@@ -464,6 +471,7 @@ namespace Gameplay.Combat
 
             // Только теперь генерируем и показываем награды.
             rewardController.GenerateRewards();
+            _combatEndNotified = true;
             OnCombatEnded?.Invoke(CombatState.Victory);
         }
         
@@ -479,8 +487,24 @@ namespace Gameplay.Combat
         
         private void HandlePlayerDeath()
         {
+            if (_combatState != CombatState.InProgress)
+                return;
+
             _combatState = CombatState.Defeat;
             Debug.Log("COMBAT: Player died");
+
+            if (lastChanceDefeatSequence != null)
+                StartCoroutine(lastChanceDefeatSequence.Play());
+            else
+                CompleteDefeatSequence();
+        }
+
+        public void CompleteDefeatSequence()
+        {
+            if (_combatEndNotified)
+                return;
+
+            _combatEndNotified = true;
             OnCombatEnded?.Invoke(CombatState.Defeat);
         }
         
@@ -506,7 +530,8 @@ namespace Gameplay.Combat
         private void HandlePlayerHealthDamageTaken(int damage)
         {
             playerAnimationController.PlayHitReaction(
-                enemyAnimationController.transform
+                enemyAnimationController.transform,
+                player.CurrentHealth <= 0
             );
         }
         
@@ -518,6 +543,14 @@ namespace Gameplay.Combat
 
         private void HandlePlayerDamageReceived(DamageResult result)
         {
+            if (player.CurrentHealth <= 0)
+            {
+                if (usePlayerDeathCameraShake)
+                    cameraShake.Shake(playerDeathShakePreset);
+
+                return;
+            }
+
             cameraShake.Shake(CameraShake.ShakePreset.Medium);
         }
        

@@ -213,6 +213,12 @@ namespace UI
             }
         }
 
+        public void DisableCardInput()
+        {
+            _handBender?.SuspendBending();
+            playerHand?.DisableCards();
+        }
+
         private Vector3 GetVictoryExitTarget(IUiCard card)
         {
             var camera = card.MainCamera;
