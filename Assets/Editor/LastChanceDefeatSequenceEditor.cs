@@ -12,18 +12,32 @@ namespace GameEditor
             DrawDefaultInspector();
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Temporary Preview", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Temporary Sequence Debug", EditorStyles.boldLabel);
 
             using (new EditorGUI.DisabledScope(!Application.isPlaying))
             {
-                if (GUILayout.Button("Preview Card Flight"))
-                    ((LastChanceDefeatSequence)target).PreviewCardFlightOnly();
+                var sequence = (LastChanceDefeatSequence)target;
+
+                if (GUILayout.Button("Preview Growth + Spring + Flight"))
+                    sequence.PreviewCardGrowthAndFlight();
+
+                if (GUILayout.Button("Preview Spring Shrink Only"))
+                    sequence.PreviewCardShrinkOnly();
+
+                if (GUILayout.Button("Preview Flight Only"))
+                    sequence.PreviewCardFlightOnly();
+
+                if (GUILayout.Button("Replay Last Chance Card Sequence"))
+                    sequence.ReplayLastChanceCardSequence();
+
+                if (GUILayout.Button("Restart Scene"))
+                    sequence.DebugRestartScene();
             }
 
             if (!Application.isPlaying)
             {
                 EditorGUILayout.HelpBox(
-                    "Enter Play Mode, then click this button to preview only the card flight.",
+                    "Enter Play Mode to use these temporary controls. They skip the combat intro and replay the selected card segment.",
                     MessageType.Info
                 );
             }

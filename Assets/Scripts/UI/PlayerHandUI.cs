@@ -43,6 +43,8 @@ namespace UI
         [SerializeField] private Vector3 discardShuffleCardScale = new Vector3(6.6f, 8.8f, 0.198f);
         [SerializeField] private float discardShuffleRotationZ = -90f;
 
+        public Vector3 DiscardShuffleCardScale => discardShuffleCardScale;
+
         [Header("Card Play Presentation")]
         [Min(0f)]
         [Tooltip("How far upward the successfully played card lifts, in world units.")]

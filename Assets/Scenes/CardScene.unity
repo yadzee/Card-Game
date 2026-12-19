@@ -4071,7 +4071,7 @@ MonoBehaviour:
   sceneCamera: {fileID: 330585545}
   arenaBackground: {fileID: 1429444068}
   backgroundDarkenDuration: 2
-  backgroundDarkness: 1
+  backgroundDarkness: 0.295
   backgroundDarkenEase:
     serializedVersion: 2
     m_Curve:
@@ -4102,132 +4102,43 @@ MonoBehaviour:
   cardTitle: "\u041F\u041E\u0421\u041B\u0415\u0414\u041D\u0418\u0419 \u0428\u0410\u041D\u0421"
   cardDescription: "\u041F\u0443\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
   cardEnergy: 3
+  cardScreenEntryDuration: 0.6
+  cardScreenEntryViewportPosition: {x: 0.5, y: 0.53}
+  cardScreenEntryScaleMultiplier: 6
+  cardScreenEntryRotation: {x: 0, y: 0, z: 14}
+  cardHeroCaptureOffset: {x: -0.74, y: 0}
+  cardCaptureScaleMultiplier: 1
   cardDetailsRevealDuration: 0.4
   cardApproachDelay: 0
   cardGrowDuration: 3.5
-  cardPeakScale: 1.12
+  cardPeakScale: 1.05
+  cardShrinkToFlightScaleDuration: 0.34
+  cardShrinkSpringOvershoot: 1.82
   cardCenterViewportY: 0.5
-  cardAppearDuration: 2.5
-  heroResistanceDuration: 1
-  heroResistanceVibrationAmplitude: 0.1
-  heroResistanceVibrationFrequency: 10
-  heroResistanceDriftFraction: 0.025
-  heroSuctionDuration: 0.2
-  cardSuctionTargetOffset: {x: 0, y: 0, z: 0}
-  heroSuctionEase:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0.25
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.25
-      value: 0.12
-      inSlope: 0.7
-      outSlope: 1.2
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 2
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
   cardSuctionDarkness: 0.395
   cardRevealFlashDuration: 0.22
   cardRevealFlashPeak: 0.95
   characterRevealDuration: 0.16
-  cardEntryDuration: 3.5
+  cardEntryDuration: 4
   titleRevealDelay: 0
   titleRevealDuration: 0.18
   descriptionRevealDelay: 0.62
   descriptionCharactersPerSecond: 9
   cardPauseAtCenter: 0
-  cardFlightDuration: 0.72
+  cardFlightDuration: 0.8
+  cardFlightArcHeight: 1.7
+  cardFlightRotationZ: -250.2
+  cardFlightExtraTurns: 2
   cardFlightKeyframes:
-  - time: 0
-    pathOffset: {x: 0, y: 0}
-    scaleMultiplier: 1
-    rotationOffset: {x: 0, y: 0, z: 0}
+  - time: 1
     alpha: 1
   - time: 0.5
-    pathOffset: {x: 0, y: 5}
-    scaleMultiplier: 0.5
-    rotationOffset: {x: 15, y: 15, z: 10}
     alpha: 1
   - time: 0.72
-    pathOffset: {x: 0, y: 4.032}
-    scaleMultiplier: 0.28
-    rotationOffset: {x: 35, y: 35, z: 20}
     alpha: 1
   - time: 1
-    pathOffset: {x: 2, y: 0}
-    scaleMultiplier: 0
-    rotationOffset: {x: 100, y: 100, z: 120}
     alpha: 0
-  cardFlightEase:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 3
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  cardFlightRotationEase:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.9944458
-      value: 0.49523926
-      inSlope: 1
-      outSlope: 1
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  cardImpactOffset: 0.1
+  cardImpactOffset: 0
   resultMessage: "\u0417\u0410\u0411\u0415\u0413 \u041E\u041A\u041E\u041D\u0427\u0415\u041D"
   resultFadeDuration: 0.45
   controlsRevealDelay: 1.5
