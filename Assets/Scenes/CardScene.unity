@@ -4139,15 +4139,28 @@ MonoBehaviour:
   - time: 1
     alpha: 0
   cardImpactOffset: 0
+  memorialCardViewportPosition: {x: 0.29, y: 0.51}
+  memorialCardSettleDuration: 0.55
+  memorialCardScaleMultiplier: 6
+  memorialCardRotationZ: -5
   resultMessage: "\u0417\u0410\u0411\u0415\u0413 \u041E\u041A\u041E\u041D\u0427\u0415\u041D"
   resultFadeDuration: 0.45
   controlsRevealDelay: 1.5
   disabledExitLabel: "\u0412\u044B\u0439\u0442\u0438"
   restartLabel: "\u041D\u0430\u0447\u0430\u0442\u044C \u0431\u043E\u0439 \u0437\u0430\u043D\u043E\u0432\u043E"
-  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.82}
+  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.72}
   restartButtonColor: {r: 0.72, g: 0.47, b: 0.25, a: 1}
   disabledButtonColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.7}
   resultFontSize: 46
+  gameOverFont: {fileID: 11400000, guid: 3d07b3607b7e57440b03779d35159f43, type: 2}
+  gameOverTextColor: {r: 0.98, g: 0.88, b: 0.72, a: 1}
+  resultMessageAnchorMin: {x: 0.48, y: 0.59}
+  resultMessageAnchorMax: {x: 0.98, y: 0.77}
+  gameOverButtonsAnchor: {x: 0.5, y: 0.08}
+  gameOverButtonSize: {x: 270, y: 64}
+  exitButtonOffset: {x: -145, y: 0}
+  restartButtonOffset: {x: 145, y: 0}
+  gameOverButtonFontSize: 23
 --- !u!1 &822479217
 GameObject:
   m_ObjectHideFlags: 0

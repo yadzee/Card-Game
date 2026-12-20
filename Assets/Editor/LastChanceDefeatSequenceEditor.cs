@@ -18,8 +18,8 @@ namespace GameEditor
             {
                 var sequence = (LastChanceDefeatSequence)target;
 
-                if (GUILayout.Button("Preview Growth + Spring + Flight"))
-                    sequence.PreviewCardGrowthAndFlight();
+                if (GUILayout.Button("Preview Growth + Spring + Memorial Card"))
+                    sequence.PreviewCardGrowthAndMemorial();
 
                 if (GUILayout.Button("Preview Spring Shrink Only"))
                     sequence.PreviewCardShrinkOnly();

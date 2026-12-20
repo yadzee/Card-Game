@@ -142,6 +142,16 @@ namespace UI
         [Min(0f)]
         [SerializeField] private float cardImpactOffset = 0.1f;
 
+        [Header("Memorial Card")]
+        [Tooltip("Viewport position where the completed hero card remains on the defeat screen.")]
+        [SerializeField] private Vector2 memorialCardViewportPosition = new Vector2(0.29f, 0.51f);
+        [Min(0.01f)]
+        [SerializeField] private float memorialCardSettleDuration = 0.55f;
+        [Min(0.1f)]
+        [Tooltip("Scale relative to the compressed shuffle size. Allows the card to remain readable on the final screen.")]
+        [SerializeField] private float memorialCardScaleMultiplier = 6f;
+        [SerializeField] private float memorialCardRotationZ = -5f;
+
         [Header("Game Over Screen")]
         [SerializeField] private string resultMessage = "ЗАБЕГ ОКОНЧЕН";
         [Min(0f)]
@@ -150,20 +160,31 @@ namespace UI
         [SerializeField] private float controlsRevealDelay = 1.5f;
         [SerializeField] private string disabledExitLabel = "Выйти";
         [SerializeField] private string restartLabel = "Начать бой заново";
-        [SerializeField] private Color gameOverBackdropColor = new Color(0f, 0f, 0f, 0.82f);
+        [SerializeField] private Color gameOverBackdropColor = new Color(0f, 0f, 0f, 0.72f);
         [SerializeField] private Color restartButtonColor = new Color(0.72f, 0.47f, 0.25f, 1f);
         [SerializeField] private Color disabledButtonColor = new Color(0.35f, 0.35f, 0.35f, 0.7f);
         [Min(12f)]
         [SerializeField] private float resultFontSize = 46f;
+        [SerializeField] private TMP_FontAsset gameOverFont;
+        [SerializeField] private Color gameOverTextColor = new Color(0.98f, 0.88f, 0.72f, 1f);
+        [SerializeField] private Vector2 resultMessageAnchorMin = new Vector2(0.48f, 0.59f);
+        [SerializeField] private Vector2 resultMessageAnchorMax = new Vector2(0.98f, 0.77f);
+        [SerializeField] private Vector2 gameOverButtonsAnchor = new Vector2(0.5f, 0.08f);
+        [SerializeField] private Vector2 gameOverButtonSize = new Vector2(270f, 64f);
+        [SerializeField] private Vector2 exitButtonOffset = new Vector2(-145f, 0f);
+        [SerializeField] private Vector2 restartButtonOffset = new Vector2(145f, 0f);
+        [Min(12f)]
+        [SerializeField] private float gameOverButtonFontSize = 23f;
 
         private bool _isPlaying;
         private GameObject _gameOverScreenRoot;
+        private GameObject _memorialCard;
 
 #if UNITY_EDITOR
         private enum CardPreviewMode
         {
             FlightOnly,
-            GrowthSpringAndFlight,
+            GrowthSpringAndMemorial,
             SpringShrinkOnly
         }
 
@@ -176,9 +197,9 @@ namespace UI
             StartCardPreview(CardPreviewMode.FlightOnly);
         }
 
-        public void PreviewCardGrowthAndFlight()
+        public void PreviewCardGrowthAndMemorial()
         {
-            StartCardPreview(CardPreviewMode.GrowthSpringAndFlight);
+            StartCardPreview(CardPreviewMode.GrowthSpringAndMemorial);
         }
 
         public void PreviewCardShrinkOnly()
@@ -214,6 +235,7 @@ namespace UI
             }
 
             CancelFlightPreview();
+            DestroyMemorialCard();
             SetGameOverScreenVisible(false);
             SetSpriteAlpha(playerSprite, 1f);
             _debugCardSequenceCoroutine = StartCoroutine(ReplayLastChanceCardRoutine());
@@ -337,7 +359,7 @@ namespace UI
                 ? playerHandUI.DiscardShuffleCardScale
                 : baseScale;
 
-            if (mode == CardPreviewMode.GrowthSpringAndFlight)
+            if (mode == CardPreviewMode.GrowthSpringAndMemorial)
             {
                 float elapsed = 0f;
                 while (elapsed < cardGrowDuration)
@@ -357,6 +379,12 @@ namespace UI
                     .DOScale(flightScale, cardShrinkToFlightScaleDuration)
                     .SetEase(Ease.OutBack, cardShrinkSpringOvershoot)
                     .WaitForCompletion();
+
+                yield return StartCoroutine(SettleMemorialCard(card.transform, cameraToUse, flightScale));
+                _flightPreviewCard = null;
+                _flightPreviewCoroutine = null;
+                SetGameOverScreenVisible(true);
+                yield break;
             }
             else if (mode == CardPreviewMode.SpringShrinkOnly)
             {
@@ -555,8 +583,10 @@ namespace UI
                 + cameraUp * cardHeroCaptureOffset.y;
             heroCapturePosition.z = heroStartPosition.z;
 
+            DestroyMemorialCard();
             GameObject card = Instantiate(cardPrefab, cardSpawnPosition, Quaternion.identity);
             card.name = "LastChanceCardSequenceCard";
+            _memorialCard = card;
             PrepareCard(
                 card,
                 out var cardName,
@@ -774,11 +804,36 @@ namespace UI
             if (cardPauseAtCenter > 0f)
                 yield return new WaitForSeconds(cardPauseAtCenter);
 
-            yield return StartCoroutine(PlayCardFlight(
-                card,
-                cardSprites,
-                cardTexts
+            yield return StartCoroutine(SettleMemorialCard(card.transform, cameraToUse, flightScale));
+        }
+
+        private IEnumerator SettleMemorialCard(Transform cardTransform, Camera cameraToUse, Vector3 compressedScale)
+        {
+            if (cardTransform == null || cameraToUse == null)
+                yield break;
+
+            float cameraDepth = Mathf.Abs(cardTransform.position.z - cameraToUse.transform.position.z);
+            Vector3 memorialPosition = cameraToUse.ViewportToWorldPoint(new Vector3(
+                memorialCardViewportPosition.x,
+                memorialCardViewportPosition.y,
+                cameraDepth
             ));
+            memorialPosition.z = cardTransform.position.z;
+            Vector3 memorialScale = compressedScale * memorialCardScaleMultiplier;
+            Vector3 memorialRotation = new Vector3(0f, 0f, memorialCardRotationZ);
+
+            Sequence settle = DOTween.Sequence();
+            settle.Join(cardTransform.DOMove(memorialPosition, memorialCardSettleDuration).SetEase(Ease.OutCubic));
+            settle.Join(cardTransform.DOScale(memorialScale, memorialCardSettleDuration).SetEase(Ease.OutBack, 1.1f));
+            settle.Join(cardTransform.DORotate(memorialRotation, memorialCardSettleDuration).SetEase(Ease.OutCubic));
+            yield return settle.WaitForCompletion();
+        }
+
+        private void DestroyMemorialCard()
+        {
+            if (_memorialCard != null)
+                Destroy(_memorialCard);
+            _memorialCard = null;
         }
 
         private IEnumerator PlayCardFlight(
@@ -1129,17 +1184,50 @@ namespace UI
             CanvasGroup group = root.GetComponent<CanvasGroup>();
             group.alpha = 0f;
 
-            TMP_Text message = CreateLabel(root.transform, "ResultMessage", resultMessage, resultFontSize);
+            TMP_Text message = CreateLabel(
+                root.transform,
+                "ResultMessage",
+                resultMessage,
+                resultFontSize,
+                gameOverFont,
+                gameOverTextColor
+            );
             RectTransform messageRect = message.rectTransform;
-            messageRect.anchorMin = new Vector2(0.08f, 0.54f);
-            messageRect.anchorMax = new Vector2(0.92f, 0.72f);
+            messageRect.anchorMin = resultMessageAnchorMin;
+            messageRect.anchorMax = resultMessageAnchorMax;
             messageRect.offsetMin = Vector2.zero;
             messageRect.offsetMax = Vector2.zero;
 
-            Button exitButton = CreateButton(root.transform, disabledExitLabel, disabledButtonColor, false);
-            Button restartButton = CreateButton(root.transform, restartLabel, restartButtonColor, true);
-            PositionButton(exitButton.GetComponent<RectTransform>(), new Vector2(-145f, 70f));
-            PositionButton(restartButton.GetComponent<RectTransform>(), new Vector2(145f, 70f));
+            Button exitButton = CreateButton(
+                root.transform,
+                disabledExitLabel,
+                disabledButtonColor,
+                false,
+                gameOverFont,
+                gameOverTextColor,
+                gameOverButtonFontSize
+            );
+            Button restartButton = CreateButton(
+                root.transform,
+                restartLabel,
+                restartButtonColor,
+                true,
+                gameOverFont,
+                gameOverTextColor,
+                gameOverButtonFontSize
+            );
+            PositionButton(
+                exitButton.GetComponent<RectTransform>(),
+                gameOverButtonsAnchor,
+                exitButtonOffset,
+                gameOverButtonSize
+            );
+            PositionButton(
+                restartButton.GetComponent<RectTransform>(),
+                gameOverButtonsAnchor,
+                restartButtonOffset,
+                gameOverButtonSize
+            );
             exitButton.gameObject.SetActive(false);
             restartButton.gameObject.SetActive(false);
             restartButton.onClick.AddListener(() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
@@ -1159,7 +1247,13 @@ namespace UI
             restartButton.gameObject.SetActive(true);
         }
 
-        private static TMP_Text CreateLabel(Transform parent, string objectName, string value, float fontSize)
+        private static TMP_Text CreateLabel(
+            Transform parent,
+            string objectName,
+            string value,
+            float fontSize,
+            TMP_FontAsset font = null,
+            Color? textColor = null)
         {
             GameObject labelObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
             labelObject.transform.SetParent(parent, false);
@@ -1167,12 +1261,21 @@ namespace UI
             label.text = value;
             label.fontSize = fontSize;
             label.alignment = TextAlignmentOptions.Center;
-            label.color = Color.white;
+            if (font != null)
+                label.font = font;
+            label.color = textColor ?? Color.white;
             label.raycastTarget = false;
             return label;
         }
 
-        private static Button CreateButton(Transform parent, string label, Color color, bool interactable)
+        private static Button CreateButton(
+            Transform parent,
+            string label,
+            Color color,
+            bool interactable,
+            TMP_FontAsset font,
+            Color textColor,
+            float fontSize)
         {
             GameObject buttonObject = new GameObject(label + "Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             buttonObject.transform.SetParent(parent, false);
@@ -1182,7 +1285,7 @@ namespace UI
             button.targetGraphic = image;
             button.interactable = interactable;
 
-            TMP_Text buttonLabel = CreateLabel(buttonObject.transform, "Label", label, 22f);
+            TMP_Text buttonLabel = CreateLabel(buttonObject.transform, "Label", label, fontSize, font, textColor);
             RectTransform labelRect = buttonLabel.rectTransform;
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;
@@ -1191,12 +1294,16 @@ namespace UI
             return button;
         }
 
-        private static void PositionButton(RectTransform rect, Vector2 anchoredPosition)
+        private static void PositionButton(
+            RectTransform rect,
+            Vector2 anchor,
+            Vector2 anchoredPosition,
+            Vector2 size)
         {
-            rect.anchorMin = new Vector2(0.5f, 0f);
-            rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
             rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(250f, 64f);
+            rect.sizeDelta = size;
             rect.anchoredPosition = anchoredPosition;
         }
 
