@@ -4096,10 +4096,12 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  playerHealthFadeDelay: 0
+  playerHealthFadeDuration: 1
   enemyCombatUiFadeDuration: 0.3
   handExitDelay: 0.8
   postHandExitPause: 1.5
-  cardTitle: "\u041F\u041E\u0421\u041B\u0415\u0414\u041D\u0418\u0419 \u0428\u0410\u041D\u0421"
+  cardTitle: "\u041F\u0420\u0418\u041A\u0423\u0420\u0418\u041B"
   cardDescription: "\u041F\u0443\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
   cardEnergy: 3
   cardScreenEntryDuration: 0.6
@@ -4107,7 +4109,102 @@ MonoBehaviour:
   cardScreenEntryScaleMultiplier: 6
   cardScreenEntryRotation: {x: 0, y: 0, z: 14}
   cardHeroCaptureOffset: {x: -0.74, y: 0}
+  postImpactOvershootDistance: 1.1
+  postImpactOvershootDuration: 0.25
+  postImpactDepthScale: 0.7
+  postImpactRotationDegrees: 7
+  postImpactStopDuration: 0.12
   cardCaptureScaleMultiplier: 1
+  cardEntryMotionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cardDepthMotionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 3
+      outSlope: 3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cardFinalMotionCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0.013950348
+      value: 0.0010681152
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.30307838
+      value: 0.10543194
+      inSlope: 0.6452045
+      outSlope: 0.6452045
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.7466692
+    - serializedVersion: 3
+      time: 0.4344178
+      value: 0.32866633
+      inSlope: 2.5979135
+      outSlope: 2.5979135
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 0.5000305
+      value: 0.99406815
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   cardDetailsRevealDuration: 0.4
   cardApproachDelay: 0
   cardGrowDuration: 3.5
@@ -4123,8 +4220,8 @@ MonoBehaviour:
   titleRevealDelay: 0
   titleRevealDuration: 0.18
   descriptionRevealDelay: 0.62
-  descriptionCharactersPerSecond: 9
-  cardPauseAtCenter: 0
+  descriptionCharactersPerSecond: 10
+  cardPauseAtCenter: 1
   cardFlightDuration: 0.8
   cardFlightArcHeight: 1.7
   cardFlightRotationZ: -250.2
@@ -4139,16 +4236,18 @@ MonoBehaviour:
   - time: 1
     alpha: 0
   cardImpactOffset: 0
-  memorialCardViewportPosition: {x: 0.29, y: 0.51}
-  memorialCardSettleDuration: 0.55
-  memorialCardScaleMultiplier: 6
+  memorialCardViewportPosition: {x: 0.29, y: 0.49}
+  memorialCardSettleDuration: 0.8
+  memorialCardScaleMultiplier: 8
   memorialCardRotationZ: -5
+  arrivalShakeOffset: -0.45
   resultMessage: "\u0417\u0410\u0411\u0415\u0413 \u041E\u041A\u041E\u041D\u0427\u0415\u041D"
-  resultFadeDuration: 0.45
-  controlsRevealDelay: 1.5
+  resultMessageDelayAfterArrival: -0.46
+  resultFadeDuration: 1
+  controlsRevealDelay: 1
   disabledExitLabel: "\u0412\u044B\u0439\u0442\u0438"
   restartLabel: "\u041D\u0430\u0447\u0430\u0442\u044C \u0431\u043E\u0439 \u0437\u0430\u043D\u043E\u0432\u043E"
-  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.72}
+  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.93333334}
   restartButtonColor: {r: 0.72, g: 0.47, b: 0.25, a: 1}
   disabledButtonColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.7}
   resultFontSize: 46
@@ -4158,8 +4257,8 @@ MonoBehaviour:
   resultMessageAnchorMax: {x: 0.98, y: 0.77}
   gameOverButtonsAnchor: {x: 0.5, y: 0.08}
   gameOverButtonSize: {x: 270, y: 64}
-  exitButtonOffset: {x: -145, y: 0}
-  restartButtonOffset: {x: 145, y: 0}
+  exitButtonOffset: {x: 190, y: 0}
+  restartButtonOffset: {x: 190, y: 80}
   gameOverButtonFontSize: 23
 --- !u!1 &822479217
 GameObject:

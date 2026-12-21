@@ -54,6 +54,13 @@ namespace UI
         [SerializeField] private AnimationCurve backgroundDarkenEase =
             AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+        [Header("Player Health Exit")]
+        [Min(0f)]
+        [Tooltip("Seconds after the background darkening phase starts before HP begins fading.")]
+        [SerializeField] private float playerHealthFadeDelay;
+        [Min(0f)]
+        [SerializeField] private float playerHealthFadeDuration = 2f;
+
         [Header("Combat UI Exit")]
         [Min(0.01f)]
         [SerializeField] private float enemyCombatUiFadeDuration = 0.4f;
@@ -79,8 +86,34 @@ namespace UI
         [SerializeField] private Vector3 cardScreenEntryRotation = new Vector3(0f, 0f, 14f);
         [Tooltip("Capture position offset from the hero in camera-right and camera-up world units.")]
         [SerializeField] private Vector2 cardHeroCaptureOffset;
+        [Min(0f)]
+        [SerializeField, InspectorName("Post Impact Depth Distance"), Tooltip("Distance into the scene along the camera's forward direction.")]
+        private float postImpactOvershootDistance = 1.1f;
+        [Min(0.01f)]
+        [SerializeField, InspectorName("Post Impact Overshoot Duration")]
+        private float postImpactOvershootDuration = 0.25f;
+        [Range(0.1f, 1f)]
+        [SerializeField, InspectorName("Scale At Depth")]
+        private float postImpactDepthScale = 0.7f;
+        [Min(0f)]
+        [SerializeField, InspectorName("Rotation At Depth"), Tooltip("Additional Z rotation after impact, continuing the entry turn.")]
+        private float postImpactRotationDegrees = 45f;
+        [Min(0f)]
+        [SerializeField, InspectorName("Pause After Overshoot")]
+        private float postImpactStopDuration = 0.12f;
         [Min(0.1f)]
         [SerializeField] private float cardCaptureScaleMultiplier = 1f;
+        [Header("Card Motion Curves")]
+        [Tooltip("Time (0–1) to movement progress (0–1). A steeper slope moves the card faster.")]
+        [SerializeField] private AnimationCurve cardEntryMotionCurve = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 0f), new Keyframe(1f, 1f, 2f, 2f));
+        [Tooltip("Movement progress after impact, into the scene.")]
+        [SerializeField] private AnimationCurve cardDepthMotionCurve = new AnimationCurve(
+            new Keyframe(0f, 0f, 3f, 3f), new Keyframe(1f, 1f, 0f, 0f));
+        [Tooltip("Movement progress from the deepest point to the final card position.")]
+        [SerializeField] private AnimationCurve cardFinalMotionCurve = new AnimationCurve(
+            new Keyframe(0f, 0f, 0f, 0f), new Keyframe(0.5f, 0.5f, 3f, 3f),
+            new Keyframe(1f, 1f, 0f, 0f));
         [Header("Card Details Reveal")]
         [Min(0f)]
         [SerializeField] private float cardDetailsRevealDuration = 0.3f;
@@ -117,7 +150,8 @@ namespace UI
         [Min(0.01f)]
         [SerializeField] private float titleRevealDuration = 0.18f;
         [Min(0f)]
-        [SerializeField] private float descriptionRevealDelay = 0.62f;
+        [SerializeField, InspectorName("Description Delay After Arrival")]
+        private float descriptionRevealDelay;
         [Min(1f)]
         [SerializeField] private float descriptionCharactersPerSecond = 42f;
 
@@ -151,9 +185,13 @@ namespace UI
         [Tooltip("Scale relative to the compressed shuffle size. Allows the card to remain readable on the final screen.")]
         [SerializeField] private float memorialCardScaleMultiplier = 6f;
         [SerializeField] private float memorialCardRotationZ = -5f;
+        [SerializeField, InspectorName("Arrival Shake Offset"), Tooltip("Seconds relative to card arrival. Negative starts before arrival, positive starts after.")]
+        private float arrivalShakeOffset;
 
         [Header("Game Over Screen")]
         [SerializeField] private string resultMessage = "ЗАБЕГ ОКОНЧЕН";
+        [SerializeField, InspectorName("Result Message Delay After Arrival"), Tooltip("Seconds relative to arrival. Negative values reveal the message during the final flight.")]
+        private float resultMessageDelayAfterArrival;
         [Min(0f)]
         [SerializeField] private float resultFadeDuration = 0.45f;
         [Min(0f)]
@@ -179,6 +217,11 @@ namespace UI
         private bool _isPlaying;
         private GameObject _gameOverScreenRoot;
         private GameObject _memorialCard;
+        private Button _gameOverExitButton;
+        private Button _gameOverRestartButton;
+        private CanvasGroup _resultMessageGroup;
+        private Coroutine _gameOverScreenFade;
+        private Coroutine _resultMessageReveal;
 
 #if UNITY_EDITOR
         private enum CardPreviewMode
@@ -461,15 +504,23 @@ namespace UI
                 controller.CompleteDefeatSequence();
 
             Coroutine healthFade = playerHealthUI != null
-                ? StartCoroutine(playerHealthUI.FadeOutHealthDisplay(backgroundDarkenDuration))
+                ? StartCoroutine(FadePlayerHealthAfterDelay())
                 : null;
             Coroutine backgroundDarken = StartCoroutine(DarkenArenaBackground());
             yield return backgroundDarken;
             if (healthFade != null)
                 yield return healthFade;
             yield return StartCoroutine(PlayLastChanceCard());
-            yield return StartCoroutine(ShowGameOverScreen());
             _isPlaying = false;
+        }
+
+        private IEnumerator FadePlayerHealthAfterDelay()
+        {
+            if (playerHealthFadeDelay > 0f)
+                yield return new WaitForSeconds(playerHealthFadeDelay);
+
+            if (playerHealthUI != null)
+                yield return playerHealthUI.FadeOutHealthDisplay(playerHealthFadeDuration);
         }
 
         private IEnumerator DarkenArenaBackground()
@@ -657,13 +708,14 @@ namespace UI
                 arrivalElapsed += Time.deltaTime;
                 float progress = Mathf.Clamp01(arrivalElapsed / cardScreenEntryDuration);
                 float eased = progress * progress;
+                float motionProgress = EvaluateMotionCurve(cardEntryMotionCurve, progress, eased);
                 card.transform.position = Vector3.LerpUnclamped(
                     cardSpawnPosition,
                     heroCapturePosition,
-                    eased
+                    motionProgress
                 );
-                card.transform.localScale = Vector3.LerpUnclamped(entryScale, captureScale, eased);
-                card.transform.rotation = Quaternion.Slerp(entryRotation, Quaternion.identity, eased);
+                card.transform.localScale = Vector3.LerpUnclamped(entryScale, captureScale, motionProgress);
+                card.transform.rotation = Quaternion.Slerp(entryRotation, Quaternion.identity, motionProgress);
                 for (int i = 0; i < cardSprites.Length; i++)
                 {
                     if (cardSprites[i] != null)
@@ -689,9 +741,11 @@ namespace UI
             card.transform.localScale = captureScale;
             card.transform.rotation = Quaternion.identity;
 
+            // Resolve the destination before the camera shake changes its position.
+            Vector3 memorialPosition = GetMemorialCardPosition(card.transform, cameraToUse);
             CameraShake impactCameraShake = cameraToUse.GetComponent<CameraShake>();
             if (impactCameraShake != null)
-                impactCameraShake.Shake(CameraShake.ShakePreset.Medium);
+                impactCameraShake.Shake(CameraShake.ShakePreset.Light);
 
             for (int i = 0; i < cardSprites.Length; i++)
             {
@@ -726,21 +780,6 @@ namespace UI
                         cardBaseColors[i] = heroColor;
             }
 
-            yield return StartCoroutine(RevealCardAfterImpact(
-                cardSprites,
-                cardBaseColors,
-                preserveCardFrameBrightness,
-                characterRoot,
-                characterRenderer,
-                sortingGroup
-            ));
-            StartCoroutine(ShowCardEnergyAndBackground(
-                backgroundRenderer,
-                energyRoot,
-                energyRenderer,
-                energyText
-            ));
-
             if (cardName != null)
             {
                 cardName.text = cardTitle;
@@ -753,58 +792,183 @@ namespace UI
                 SetTextAlpha(cardDescriptionText, 1f);
             }
 
-            float entryElapsed = 0f;
-            Vector3 presentationStartScale = card.transform.localScale;
-            Vector3 peakScale = presentationStartScale * cardPeakScale;
-            float approachDuration = Mathf.Max(0f, cardApproachDelay) + cardGrowDuration;
-            float presentationDuration = Mathf.Max(cardEntryDuration, approachDuration);
-            while (entryElapsed < presentationDuration)
-            {
-                entryElapsed += Time.deltaTime;
-                float growProgress = cardGrowDuration <= 0f
-                    ? 1f
-                    : Mathf.Clamp01((entryElapsed - cardApproachDelay) / cardGrowDuration);
-                card.transform.localScale = Vector3.LerpUnclamped(
-                    presentationStartScale,
-                    peakScale,
-                    Mathf.SmoothStep(0f, 1f, growProgress)
-                );
-
-                float titleProgress = Mathf.Clamp01((entryElapsed - titleRevealDelay) / Mathf.Max(0.01f, titleRevealDuration));
-                if (cardName != null)
-                    SetTextAlpha(cardName, titleProgress);
-
-                if (entryElapsed >= descriptionRevealDelay && cardDescriptionText != null)
-                {
-                    float typingTime = entryElapsed - descriptionRevealDelay;
-                    cardDescriptionText.maxVisibleCharacters = Mathf.Min(
-                        cardDescriptionText.text.Length,
-                        Mathf.FloorToInt(typingTime * descriptionCharactersPerSecond)
-                    );
-                }
-
-                yield return null;
-            }
-
-            card.transform.rotation = Quaternion.identity;
-            if (cardName != null)
-                SetTextAlpha(cardName, 1f);
-            if (cardDescriptionText != null)
-                cardDescriptionText.maxVisibleCharacters = cardDescriptionText.text.Length;
-            card.transform.localScale = peakScale;
+            Coroutine cardReveal = StartCoroutine(RevealCardAfterImpact(
+                cardSprites,
+                cardBaseColors,
+                preserveCardFrameBrightness,
+                characterRoot,
+                characterRenderer,
+                sortingGroup,
+                cardName
+            ));
+            Coroutine cardDetailsReveal = StartCoroutine(ShowCardEnergyAndBackground(
+                backgroundRenderer,
+                energyRoot,
+                energyRenderer,
+                energyText
+            ));
 
             Vector3 flightScale = playerHandUI != null
                 ? playerHandUI.DiscardShuffleCardScale
-                : card.transform.localScale;
-            yield return card.transform
-                .DOScale(flightScale, cardShrinkToFlightScaleDuration)
-                .SetEase(Ease.OutBack, cardShrinkSpringOvershoot)
-                .WaitForCompletion();
+                : captureScale;
 
-            if (cardPauseAtCenter > 0f)
-                yield return new WaitForSeconds(cardPauseAtCenter);
+            Vector3 targetMemorialScale = flightScale * memorialCardScaleMultiplier;
+            Vector3 impactPosition = card.transform.position;
+            Vector3 overshootPosition = impactPosition + cameraToUse.transform.forward * postImpactOvershootDistance;
+            Vector3 overshootScale = captureScale * postImpactDepthScale;
+            float entryTurn = Mathf.DeltaAngle(0f, cardScreenEntryRotation.z);
+            float depthRotation = -Mathf.Sign(entryTurn == 0f ? 1f : entryTurn) * postImpactRotationDegrees;
+            yield return StartCoroutine(TravelPastImpactAndSettle(
+                card.transform,
+                impactPosition,
+                captureScale,
+                overshootPosition,
+                overshootScale,
+                depthRotation,
+                memorialPosition,
+                targetMemorialScale,
+                new Vector3(0f, 0f, memorialCardRotationZ),
+                cameraToUse.GetComponent<CameraShake>()
+            ));
 
-            yield return StartCoroutine(SettleMemorialCard(card.transform, cameraToUse, flightScale));
+            yield return cardReveal;
+            yield return cardDetailsReveal;
+            if (_gameOverScreenFade != null)
+                yield return _gameOverScreenFade;
+
+            yield return StartCoroutine(RevealCardDescription(cardDescriptionText));
+            if (_resultMessageReveal != null)
+                yield return _resultMessageReveal;
+            yield return StartCoroutine(RevealGameOverControls());
+        }
+
+        private IEnumerator TravelPastImpactAndSettle(
+            Transform cardTransform,
+            Vector3 impactPosition,
+            Vector3 impactScale,
+            Vector3 overshootPosition,
+            Vector3 overshootScale,
+            float depthRotation,
+            Vector3 memorialPosition,
+            Vector3 memorialScale,
+            Vector3 memorialRotation,
+            CameraShake arrivalShake)
+        {
+            if (cardTransform == null)
+                yield break;
+
+            cardTransform.DOKill();
+            float elapsed = 0f;
+            while (elapsed < postImpactOvershootDuration)
+            {
+                if (cardTransform == null)
+                    yield break;
+
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / postImpactOvershootDuration);
+                float easedProgress = EvaluateMotionCurve(
+                    cardDepthMotionCurve, progress, 1f - Mathf.Pow(1f - progress, 3f));
+                cardTransform.position = Vector3.Lerp(impactPosition, overshootPosition, easedProgress);
+                cardTransform.localScale = Vector3.Lerp(impactScale, overshootScale, easedProgress);
+                cardTransform.rotation = Quaternion.Euler(0f, 0f, depthRotation * easedProgress);
+                yield return null;
+            }
+
+            cardTransform.position = overshootPosition;
+            cardTransform.localScale = overshootScale;
+            cardTransform.rotation = Quaternion.Euler(0f, 0f, depthRotation);
+            if (postImpactStopDuration > 0f)
+                yield return new WaitForSeconds(postImpactStopDuration);
+
+            if (arrivalShake != null)
+                StartCoroutine(ShakeAtArrival(cardTransform, arrivalShake));
+
+            _gameOverScreenFade = StartCoroutine(ShowGameOverScreen(memorialCardSettleDuration));
+            _resultMessageReveal = StartCoroutine(RevealResultMessage(
+                Mathf.Max(0f, memorialCardSettleDuration + resultMessageDelayAfterArrival)
+            ));
+
+            elapsed = 0f;
+            Quaternion startRotation = cardTransform.rotation;
+            while (elapsed < memorialCardSettleDuration)
+            {
+                if (cardTransform == null)
+                    yield break;
+
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / memorialCardSettleDuration);
+                float defaultProgress = progress < 0.5f
+                    ? 4f * progress * progress * progress
+                    : 1f - Mathf.Pow(-2f * progress + 2f, 3f) * 0.5f;
+                float easedProgress = EvaluateMotionCurve(cardFinalMotionCurve, progress, defaultProgress);
+                cardTransform.position = Vector3.Lerp(overshootPosition, memorialPosition, easedProgress);
+                cardTransform.localScale = Vector3.Lerp(overshootScale, memorialScale, easedProgress);
+                cardTransform.rotation = Quaternion.Slerp(startRotation, Quaternion.Euler(memorialRotation), easedProgress);
+                yield return null;
+            }
+
+            cardTransform.position = memorialPosition;
+            cardTransform.localScale = memorialScale;
+            cardTransform.rotation = Quaternion.Euler(memorialRotation);
+        }
+
+        private static float EvaluateMotionCurve(AnimationCurve curve, float time, float fallback)
+        {
+            if (time <= 0f) return 0f;
+            if (time >= 1f) return 1f;
+            return curve == null || curve.length == 0 ? fallback : Mathf.Clamp01(curve.Evaluate(time));
+        }
+
+        private IEnumerator ShakeAtArrival(Transform cardTransform, CameraShake cameraShake)
+        {
+            float delay = Mathf.Max(0f, memorialCardSettleDuration + arrivalShakeOffset);
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
+
+            if (cardTransform != null && cameraShake != null)
+                cameraShake.Shake(CameraShake.ShakePreset.Medium);
+        }
+
+        private IEnumerator RevealCardDescription(TMP_Text description)
+        {
+            if (description == null)
+                yield break;
+
+            if (descriptionRevealDelay > 0f)
+                yield return new WaitForSeconds(descriptionRevealDelay);
+
+            description.maxVisibleCharacters = 0;
+            float elapsed = 0f;
+            while (description.maxVisibleCharacters < description.text.Length)
+            {
+                elapsed += Time.deltaTime;
+                description.maxVisibleCharacters = Mathf.Min(
+                    description.text.Length,
+                    Mathf.FloorToInt(elapsed * descriptionCharactersPerSecond)
+                );
+                yield return null;
+            }
+        }
+
+        private IEnumerator RevealResultMessage(float delay)
+        {
+            if (_resultMessageGroup == null)
+                yield break;
+
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
+
+            float elapsed = 0f;
+            while (elapsed < resultFadeDuration)
+            {
+                elapsed += Time.deltaTime;
+                _resultMessageGroup.alpha = Mathf.Clamp01(
+                    elapsed / Mathf.Max(0.01f, resultFadeDuration)
+                );
+                yield return null;
+            }
+
+            _resultMessageGroup.alpha = 1f;
         }
 
         private IEnumerator SettleMemorialCard(Transform cardTransform, Camera cameraToUse, Vector3 compressedScale)
@@ -812,13 +976,7 @@ namespace UI
             if (cardTransform == null || cameraToUse == null)
                 yield break;
 
-            float cameraDepth = Mathf.Abs(cardTransform.position.z - cameraToUse.transform.position.z);
-            Vector3 memorialPosition = cameraToUse.ViewportToWorldPoint(new Vector3(
-                memorialCardViewportPosition.x,
-                memorialCardViewportPosition.y,
-                cameraDepth
-            ));
-            memorialPosition.z = cardTransform.position.z;
+            Vector3 memorialPosition = GetMemorialCardPosition(cardTransform, cameraToUse);
             Vector3 memorialScale = compressedScale * memorialCardScaleMultiplier;
             Vector3 memorialRotation = new Vector3(0f, 0f, memorialCardRotationZ);
 
@@ -827,6 +985,28 @@ namespace UI
             settle.Join(cardTransform.DOScale(memorialScale, memorialCardSettleDuration).SetEase(Ease.OutBack, 1.1f));
             settle.Join(cardTransform.DORotate(memorialRotation, memorialCardSettleDuration).SetEase(Ease.OutCubic));
             yield return settle.WaitForCompletion();
+        }
+
+        private Vector3 GetMemorialCardPosition(Transform cardTransform, Camera cameraToUse)
+        {
+            Ray memorialRay = cameraToUse.ViewportPointToRay(new Vector3(
+                memorialCardViewportPosition.x,
+                memorialCardViewportPosition.y,
+                0f
+            ));
+            Plane cardPlane = new Plane(cameraToUse.transform.forward, cardTransform.position);
+            if (cardPlane.Raycast(memorialRay, out float distance))
+                return memorialRay.GetPoint(distance);
+
+            Debug.LogWarning("Could not project the memorial card position onto the card plane; using camera depth fallback.", this);
+            float cameraDepth = Mathf.Abs(cardTransform.position.z - cameraToUse.transform.position.z);
+            Vector3 fallbackPosition = cameraToUse.ViewportToWorldPoint(new Vector3(
+                memorialCardViewportPosition.x,
+                memorialCardViewportPosition.y,
+                cameraDepth
+            ));
+            fallbackPosition.z = cardTransform.position.z;
+            return fallbackPosition;
         }
 
         private void DestroyMemorialCard()
@@ -980,12 +1160,15 @@ namespace UI
             bool[] preserveCardFrameBrightness,
             GameObject characterRoot,
             SpriteRenderer characterRenderer,
-            SortingGroup sortingGroup)
+            SortingGroup sortingGroup,
+            TMP_Text cardTitleText)
         {
             if (characterRoot != null)
                 characterRoot.SetActive(true);
             if (characterRenderer != null)
                 SetSpriteAlpha(characterRenderer, 0f);
+            if (cardTitleText != null)
+                SetTextAlpha(cardTitleText, 0f);
             if (sortingGroup != null)
                 sortingGroup.sortingOrder = playerSprite.sortingOrder + 100;
 
@@ -996,6 +1179,9 @@ namespace UI
                 elapsed += Time.deltaTime;
                 float flashProgress = Mathf.Clamp01(elapsed / cardRevealFlashDuration);
                 float characterProgress = Mathf.Clamp01(elapsed / characterRevealDuration);
+                float titleProgress = Mathf.Clamp01(
+                    (elapsed - titleRevealDelay) / Mathf.Max(0.01f, titleRevealDuration)
+                );
                 float whiten = Mathf.Sin(flashProgress * Mathf.PI) * cardRevealFlashPeak;
                 for (int i = 0; i < cardSprites.Length; i++)
                 {
@@ -1014,6 +1200,8 @@ namespace UI
                     if (cardSprites[i] != null)
                         cardSprites[i].color = color;
                 }
+                if (cardTitleText != null)
+                    SetTextAlpha(cardTitleText, titleProgress);
                 yield return null;
             }
 
@@ -1022,6 +1210,8 @@ namespace UI
                     cardSprites[i].color = cardBaseColors[i];
             if (characterRenderer != null)
                 SetSpriteAlpha(characterRenderer, 1f);
+            if (cardTitleText != null)
+                SetTextAlpha(cardTitleText, 1f);
         }
 
         private void PrepareCard(
@@ -1161,7 +1351,7 @@ namespace UI
                 SetTextAlpha(energyText, energyTextAlpha);
         }
 
-        private IEnumerator ShowGameOverScreen()
+        private IEnumerator ShowGameOverScreen(float backdropDelay)
         {
             if (foregroundCanvas == null)
             {
@@ -1169,9 +1359,47 @@ namespace UI
                 yield break;
             }
 
-            GameObject root = new GameObject("GameOverScreen", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            Camera cameraToUse = sceneCamera != null ? sceneCamera : Camera.main;
+            if (cameraToUse == null)
+            {
+                Debug.LogError("LastChanceDefeatSequence needs a camera for the game-over screen.", this);
+                yield break;
+            }
+
+            GameObject root = new GameObject(
+                "GameOverScreen",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(CanvasScaler),
+                typeof(GraphicRaycaster),
+                typeof(CanvasGroup),
+                typeof(Image)
+            );
             _gameOverScreenRoot = root;
-            root.transform.SetParent(foregroundCanvas.transform, false);
+            Canvas gameOverCanvas = root.GetComponent<Canvas>();
+            gameOverCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            gameOverCanvas.worldCamera = cameraToUse;
+            gameOverCanvas.planeDistance = Mathf.Max(cameraToUse.nearClipPlane + 0.1f, 1f);
+            gameOverCanvas.overrideSorting = true;
+            gameOverCanvas.sortingLayerID = playerSprite != null
+                ? playerSprite.sortingLayerID
+                : foregroundCanvas.sortingLayerID;
+            gameOverCanvas.sortingOrder = playerSprite != null
+                ? playerSprite.sortingOrder + 50
+                : foregroundCanvas.sortingOrder;
+
+            CanvasScaler targetScaler = root.GetComponent<CanvasScaler>();
+            CanvasScaler sourceScaler = foregroundCanvas.GetComponent<CanvasScaler>();
+            if (sourceScaler != null)
+            {
+                targetScaler.uiScaleMode = sourceScaler.uiScaleMode;
+                targetScaler.referenceResolution = sourceScaler.referenceResolution;
+                targetScaler.screenMatchMode = sourceScaler.screenMatchMode;
+                targetScaler.matchWidthOrHeight = sourceScaler.matchWidthOrHeight;
+                targetScaler.scaleFactor = sourceScaler.scaleFactor;
+                targetScaler.referencePixelsPerUnit = sourceScaler.referencePixelsPerUnit;
+            }
+
             RectTransform rootRect = root.GetComponent<RectTransform>();
             rootRect.anchorMin = Vector2.zero;
             rootRect.anchorMax = Vector2.one;
@@ -1179,10 +1407,11 @@ namespace UI
             rootRect.offsetMax = Vector2.zero;
 
             Image backdrop = root.GetComponent<Image>();
-            backdrop.color = gameOverBackdropColor;
-            backdrop.raycastTarget = true;
+            Color backdropColor = gameOverBackdropColor;
+            backdrop.color = new Color(backdropColor.r, backdropColor.g, backdropColor.b, 0f);
+            backdrop.raycastTarget = false;
             CanvasGroup group = root.GetComponent<CanvasGroup>();
-            group.alpha = 0f;
+            group.alpha = 1f;
 
             TMP_Text message = CreateLabel(
                 root.transform,
@@ -1197,8 +1426,10 @@ namespace UI
             messageRect.anchorMax = resultMessageAnchorMax;
             messageRect.offsetMin = Vector2.zero;
             messageRect.offsetMax = Vector2.zero;
+            _resultMessageGroup = message.gameObject.AddComponent<CanvasGroup>();
+            _resultMessageGroup.alpha = 0f;
 
-            Button exitButton = CreateButton(
+            _gameOverExitButton = CreateButton(
                 root.transform,
                 disabledExitLabel,
                 disabledButtonColor,
@@ -1207,7 +1438,7 @@ namespace UI
                 gameOverTextColor,
                 gameOverButtonFontSize
             );
-            Button restartButton = CreateButton(
+            _gameOverRestartButton = CreateButton(
                 root.transform,
                 restartLabel,
                 restartButtonColor,
@@ -1217,34 +1448,46 @@ namespace UI
                 gameOverButtonFontSize
             );
             PositionButton(
-                exitButton.GetComponent<RectTransform>(),
+                _gameOverExitButton.GetComponent<RectTransform>(),
                 gameOverButtonsAnchor,
                 exitButtonOffset,
                 gameOverButtonSize
             );
             PositionButton(
-                restartButton.GetComponent<RectTransform>(),
+                _gameOverRestartButton.GetComponent<RectTransform>(),
                 gameOverButtonsAnchor,
                 restartButtonOffset,
                 gameOverButtonSize
             );
-            exitButton.gameObject.SetActive(false);
-            restartButton.gameObject.SetActive(false);
-            restartButton.onClick.AddListener(() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            _gameOverExitButton.gameObject.SetActive(false);
+            _gameOverRestartButton.gameObject.SetActive(false);
+            _gameOverRestartButton.onClick.AddListener(() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
 
+            if (backdropDelay > 0f)
+                yield return new WaitForSeconds(backdropDelay);
+
+            backdrop.raycastTarget = true;
             float elapsed = 0f;
             while (elapsed < resultFadeDuration)
             {
                 elapsed += Time.deltaTime;
-                group.alpha = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, resultFadeDuration));
+                backdropColor.a = gameOverBackdropColor.a * Mathf.Clamp01(elapsed / Mathf.Max(0.01f, resultFadeDuration));
+                backdrop.color = backdropColor;
                 yield return null;
             }
-            group.alpha = 1f;
+            backdrop.color = gameOverBackdropColor;
 
+        }
+
+        private IEnumerator RevealGameOverControls()
+        {
             if (controlsRevealDelay > 0f)
                 yield return new WaitForSeconds(controlsRevealDelay);
-            exitButton.gameObject.SetActive(true);
-            restartButton.gameObject.SetActive(true);
+
+            if (_gameOverExitButton != null)
+                _gameOverExitButton.gameObject.SetActive(true);
+            if (_gameOverRestartButton != null)
+                _gameOverRestartButton.gameObject.SetActive(true);
         }
 
         private static TMP_Text CreateLabel(

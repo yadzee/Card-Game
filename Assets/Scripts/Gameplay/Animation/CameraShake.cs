@@ -34,6 +34,7 @@ namespace Gameplay.Animation
 
         private Vector3 _initialPosition;
         private Coroutine _shakeCoroutine;
+        public bool IsShaking => _shakeCoroutine != null;
 
         private void Awake()
         {
