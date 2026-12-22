@@ -4096,14 +4096,15 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  playerHealthFadeDelay: 0
-  playerHealthFadeDuration: 1
+  playerHealthFadeDelay: 1.5
+  playerHealthFadeDuration: 2.52
   enemyCombatUiFadeDuration: 0.3
   handExitDelay: 0.8
   postHandExitPause: 1.5
   cardTitle: "\u041F\u0420\u0418\u041A\u0423\u0420\u0418\u041B"
   cardDescription: "\u041F\u0443\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
   cardEnergy: 3
+  shakeOnCardCapture: 0
   cardScreenEntryDuration: 0.6
   cardScreenEntryViewportPosition: {x: 0.5, y: 0.53}
   cardScreenEntryScaleMultiplier: 6
@@ -4219,8 +4220,8 @@ MonoBehaviour:
   cardEntryDuration: 4
   titleRevealDelay: 0
   titleRevealDuration: 0.18
-  descriptionRevealDelay: 0.62
-  descriptionCharactersPerSecond: 10
+  descriptionRevealDelay: 0.85
+  descriptionCharactersPerSecond: 8
   cardPauseAtCenter: 1
   cardFlightDuration: 0.8
   cardFlightArcHeight: 1.7
@@ -4238,18 +4239,33 @@ MonoBehaviour:
   cardImpactOffset: 0
   memorialCardViewportPosition: {x: 0.29, y: 0.49}
   memorialCardSettleDuration: 0.8
-  memorialCardScaleMultiplier: 8
+  memorialCardScaleMultiplier: 10
   memorialCardRotationZ: -5
   arrivalShakeOffset: -0.45
   resultMessage: "\u0417\u0410\u0411\u0415\u0413 \u041E\u041A\u041E\u041D\u0427\u0415\u041D"
   resultMessageDelayAfterArrival: -0.46
-  resultFadeDuration: 1
-  controlsRevealDelay: 1
+  resultFadeDuration: 2.18
+  controlsRevealDelay: 3.17
+  controlsFadeDuration: 1
+  exitButtonRevealDelay: 3.27
+  exitButtonFadeDuration: 1
   disabledExitLabel: "\u0412\u044B\u0439\u0442\u0438"
   restartLabel: "\u041D\u0430\u0447\u0430\u0442\u044C \u0431\u043E\u0439 \u0437\u0430\u043D\u043E\u0432\u043E"
-  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 0.93333334}
-  restartButtonColor: {r: 0.72, g: 0.47, b: 0.25, a: 1}
+  gameOverBackdropColor: {r: 0, g: 0, b: 0, a: 1}
+  restartButtonColor: {r: 0.72, g: 0.47, b: 0.25, a: 0.44313726}
   disabledButtonColor: {r: 0.35, g: 0.35, b: 0.35, a: 0.7}
+  restartButtonFlicker:
+    frequency: 1.12
+    intensity: 0.38
+    startIntensity: 0
+    fadeInDuration: 0
+    fadeOutDuration: 0.15
+  exitButtonFlicker:
+    frequency: 1.23
+    intensity: 0.38
+    startIntensity: 0
+    fadeInDuration: 0
+    fadeOutDuration: 0.15
   resultFontSize: 46
   gameOverFont: {fileID: 11400000, guid: 3d07b3607b7e57440b03779d35159f43, type: 2}
   gameOverTextColor: {r: 0.98, g: 0.88, b: 0.72, a: 1}
@@ -5163,7 +5179,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -271.3, y: -86.4}
+  m_AnchoredPosition: {x: -260.94, y: -83}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &957197566
@@ -5603,6 +5619,8 @@ MonoBehaviour:
   enemy: {fileID: 1165564357}
   healthFill: {fileID: 1348883384}
   canvasGroup: {fileID: 1427322362}
+  characterVisual: {fileID: 1201599788}
+  worldCamera: {fileID: 330585545}
   blockIcon: {fileID: 2057736978}
   blockText: {fileID: 633451431}
   blockHealthColor: {r: 0.25, g: 0.65, b: 0.95, a: 1}
@@ -5680,7 +5698,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Gameplay.Characters.BasicEnemy
   block: 0
   blockAmount: 5
-  currentIntent: 1
+  currentIntent: 0
 --- !u!1 &1201599787
 GameObject:
   m_ObjectHideFlags: 0
@@ -6775,7 +6793,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 326, y: -86.4}
+  m_AnchoredPosition: {x: 310.7, y: -83}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1427322361
@@ -7274,6 +7292,8 @@ MonoBehaviour:
   player: {fileID: 707346249}
   healthFill: {fileID: 468635427}
   displayGroup: {fileID: 957197568}
+  characterVisual: {fileID: 151074037}
+  worldCamera: {fileID: 330585545}
   blockIcon: {fileID: 1221388151}
   blockText: {fileID: 166578163}
   blockHealthColor: {r: 0.2509804, g: 0.6509804, b: 0.9490196, a: 1}

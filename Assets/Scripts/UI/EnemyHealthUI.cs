@@ -13,6 +13,10 @@ namespace UI
         [SerializeField] private Image healthFill;
         [SerializeField] private CanvasGroup canvasGroup;
 
+        [Header("Character Follow")]
+        [SerializeField] private Transform characterVisual;
+        [SerializeField] private Camera worldCamera;
+
         [Header("Block UI")]
         [SerializeField] private Image blockIcon;
         [SerializeField] private TMP_Text blockText;
@@ -21,6 +25,7 @@ namespace UI
         private Color _normalHealthColor;
         private BlockIconTransition _blockIconTransition;
         private bool _hasStarted;
+        private HealthBarFollow _follow;
 
         private void Awake()
         {
@@ -47,8 +52,15 @@ namespace UI
         private void Start()
         {
             _hasStarted = true;
+            _follow = new HealthBarFollow(canvasGroup != null ? canvasGroup.transform as RectTransform : null,
+                characterVisual, worldCamera);
             HandleHealthChanged(enemy.CurrentHealth);
             InitializeBlockDisplay(enemy.Block);
+        }
+
+        private void LateUpdate()
+        {
+            _follow?.UpdatePosition();
         }
         
         public void ShowDeadHealth()

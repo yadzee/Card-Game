@@ -285,6 +285,38 @@ namespace UI
             energyRect.localScale = _initialScale;
         }
 
+        public IEnumerator PlayDefeatExitAnimation(float duration)
+        {
+            if (energyIcon == null)
+                yield break;
+
+            StopCurrentAnimation();
+
+            var energyGroup = energyIcon.rectTransform;
+            var parentRect = energyGroup.parent as RectTransform;
+            if (parentRect == null)
+                yield break;
+
+            Vector2 startPosition = energyGroup.anchoredPosition;
+            if (!TryGetOffscreenAnchoredPosition(energyGroup, parentRect, out Vector2 targetPosition))
+            {
+                targetPosition = startPosition + Vector2.left *
+                    (parentRect.rect.width + energyGroup.rect.width + victoryExitPadding);
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+                energyGroup.anchoredPosition = Vector2.LerpUnclamped(startPosition, targetPosition, easedProgress);
+                yield return null;
+            }
+
+            energyGroup.anchoredPosition = targetPosition;
+        }
+
         public IEnumerator PlayVictoryExitAnimation()
         {
             if (energyIcon == null)

@@ -51,6 +51,8 @@ namespace UI
         [Min(0f)]
         [SerializeField] private float defeatExitPadding = 80f;
 
+        public float DefeatExitDuration => defeatExitDuration;
+
         private Vector2 _endTurnTargetPosition;
         private Vector2 _endTurnStartPosition;
         private int _activeAnimations;

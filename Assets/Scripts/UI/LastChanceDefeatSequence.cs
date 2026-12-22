@@ -55,9 +55,9 @@ namespace UI
             AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
         [Header("Player Health Exit")]
-        [Min(0f)]
-        [Tooltip("Seconds after the background darkening phase starts before HP begins fading.")]
-        [SerializeField] private float playerHealthFadeDelay;
+        [SerializeField, InspectorName("Player Health Fade Start Time"),
+         Tooltip("Seconds from the start of the defeat sequence. Zero starts immediately.")]
+        private float playerHealthFadeDelay;
         [Min(0f)]
         [SerializeField] private float playerHealthFadeDuration = 2f;
 
@@ -76,6 +76,7 @@ namespace UI
         [Min(0)]
         [SerializeField] private int cardEnergy = 3;
         [Header("Card Capture Movement")]
+        [SerializeField] private bool shakeOnCardCapture;
         [Min(0.01f)]
         [SerializeField] private float cardScreenEntryDuration = 0.24f;
         [Tooltip("Viewport position where the oversized card appears. Values may be outside 0-1 to start offscreen.")]
@@ -149,8 +150,8 @@ namespace UI
         [SerializeField] private float titleRevealDelay = 0.4f;
         [Min(0.01f)]
         [SerializeField] private float titleRevealDuration = 0.18f;
-        [Min(0f)]
-        [SerializeField, InspectorName("Description Delay After Arrival")]
+        [SerializeField, InspectorName("Description Delay After Arrival"),
+         Tooltip("Seconds relative to final card arrival. Negative values start typing during the approach.")]
         private float descriptionRevealDelay;
         [Min(1f)]
         [SerializeField] private float descriptionCharactersPerSecond = 42f;
@@ -194,13 +195,24 @@ namespace UI
         private float resultMessageDelayAfterArrival;
         [Min(0f)]
         [SerializeField] private float resultFadeDuration = 0.45f;
+        [SerializeField, InspectorName("Restart Button Delay After Arrival"),
+         Tooltip("Seconds relative to final card arrival. Negative values start the button during the approach.")]
+        private float controlsRevealDelay = 1.5f;
         [Min(0f)]
-        [SerializeField] private float controlsRevealDelay = 1.5f;
+        [SerializeField, InspectorName("Restart Button Fade Duration")]
+        private float controlsFadeDuration = 0.45f;
+        [SerializeField, Tooltip("Seconds relative to final card arrival. Negative values start the button during the approach.")]
+        private float exitButtonRevealDelay = 1.5f;
+        [Min(0f)]
+        [SerializeField] private float exitButtonFadeDuration = 0.45f;
         [SerializeField] private string disabledExitLabel = "Выйти";
         [SerializeField] private string restartLabel = "Начать бой заново";
         [SerializeField] private Color gameOverBackdropColor = new Color(0f, 0f, 0f, 0.72f);
         [SerializeField] private Color restartButtonColor = new Color(0.72f, 0.47f, 0.25f, 1f);
         [SerializeField] private Color disabledButtonColor = new Color(0.35f, 0.35f, 0.35f, 0.7f);
+        [Header("Game Over Button Hover")]
+        [SerializeField] private ButtonFlickerSettings restartButtonFlicker = new ButtonFlickerSettings();
+        [SerializeField] private ButtonFlickerSettings exitButtonFlicker = new ButtonFlickerSettings();
         [Min(12f)]
         [SerializeField] private float resultFontSize = 46f;
         [SerializeField] private TMP_FontAsset gameOverFont;
@@ -222,6 +234,9 @@ namespace UI
         private CanvasGroup _resultMessageGroup;
         private Coroutine _gameOverScreenFade;
         private Coroutine _resultMessageReveal;
+        private Coroutine _descriptionReveal;
+        private Coroutine _exitButtonReveal;
+        private Coroutine _restartButtonReveal;
 
 #if UNITY_EDITOR
         private enum CardPreviewMode
@@ -469,7 +484,10 @@ namespace UI
             if (playerHandUI != null)
                 playerHandUI.DisableCardInput();
             if (playerHealthUI != null)
+            {
                 playerHealthUI.ShowDeadHealth();
+                StartCoroutine(FadePlayerHealthAfterDelay(Mathf.Max(0f, playerHealthFadeDelay)));
+            }
             if (enemyStatusGroup != null)
             {
                 enemyStatusGroup.interactable = false;
@@ -503,21 +521,16 @@ namespace UI
             if (controller != null)
                 controller.CompleteDefeatSequence();
 
-            Coroutine healthFade = playerHealthUI != null
-                ? StartCoroutine(FadePlayerHealthAfterDelay())
-                : null;
             Coroutine backgroundDarken = StartCoroutine(DarkenArenaBackground());
             yield return backgroundDarken;
-            if (healthFade != null)
-                yield return healthFade;
             yield return StartCoroutine(PlayLastChanceCard());
             _isPlaying = false;
         }
 
-        private IEnumerator FadePlayerHealthAfterDelay()
+        private IEnumerator FadePlayerHealthAfterDelay(float delay)
         {
-            if (playerHealthFadeDelay > 0f)
-                yield return new WaitForSeconds(playerHealthFadeDelay);
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
 
             if (playerHealthUI != null)
                 yield return playerHealthUI.FadeOutHealthDisplay(playerHealthFadeDuration);
@@ -582,7 +595,8 @@ namespace UI
         private IEnumerator ExitEnergy()
         {
             if (energyUI != null)
-                yield return StartCoroutine(energyUI.PlayVictoryExitAnimation());
+                yield return StartCoroutine(energyUI.PlayDefeatExitAnimation(
+                    combatIntro != null ? combatIntro.DefeatExitDuration : 0.45f));
         }
 
         private IEnumerator ExitPiles()
@@ -743,9 +757,12 @@ namespace UI
 
             // Resolve the destination before the camera shake changes its position.
             Vector3 memorialPosition = GetMemorialCardPosition(card.transform, cameraToUse);
-            CameraShake impactCameraShake = cameraToUse.GetComponent<CameraShake>();
-            if (impactCameraShake != null)
-                impactCameraShake.Shake(CameraShake.ShakePreset.Light);
+            if (shakeOnCardCapture)
+            {
+                CameraShake impactCameraShake = cameraToUse.GetComponent<CameraShake>();
+                if (impactCameraShake != null)
+                    impactCameraShake.Shake(CameraShake.ShakePreset.Light);
+            }
 
             for (int i = 0; i < cardSprites.Length; i++)
             {
@@ -828,7 +845,8 @@ namespace UI
                 memorialPosition,
                 targetMemorialScale,
                 new Vector3(0f, 0f, memorialCardRotationZ),
-                cameraToUse.GetComponent<CameraShake>()
+                cameraToUse.GetComponent<CameraShake>(),
+                cardDescriptionText
             ));
 
             yield return cardReveal;
@@ -836,10 +854,14 @@ namespace UI
             if (_gameOverScreenFade != null)
                 yield return _gameOverScreenFade;
 
-            yield return StartCoroutine(RevealCardDescription(cardDescriptionText));
+            if (_descriptionReveal != null)
+                yield return _descriptionReveal;
             if (_resultMessageReveal != null)
                 yield return _resultMessageReveal;
-            yield return StartCoroutine(RevealGameOverControls());
+            if (_exitButtonReveal != null)
+                yield return _exitButtonReveal;
+            if (_restartButtonReveal != null)
+                yield return _restartButtonReveal;
         }
 
         private IEnumerator TravelPastImpactAndSettle(
@@ -852,7 +874,8 @@ namespace UI
             Vector3 memorialPosition,
             Vector3 memorialScale,
             Vector3 memorialRotation,
-            CameraShake arrivalShake)
+            CameraShake arrivalShake,
+            TMP_Text cardDescriptionText)
         {
             if (cardTransform == null)
                 yield break;
@@ -887,6 +910,12 @@ namespace UI
             _resultMessageReveal = StartCoroutine(RevealResultMessage(
                 Mathf.Max(0f, memorialCardSettleDuration + resultMessageDelayAfterArrival)
             ));
+            _descriptionReveal = StartCoroutine(RevealCardDescriptionAfterDelay(
+                cardDescriptionText, Mathf.Max(0f, memorialCardSettleDuration + descriptionRevealDelay)));
+            _exitButtonReveal = StartCoroutine(RevealGameOverButton(_gameOverExitButton,
+                Mathf.Max(0f, memorialCardSettleDuration + exitButtonRevealDelay), exitButtonFadeDuration));
+            _restartButtonReveal = StartCoroutine(RevealGameOverButton(_gameOverRestartButton,
+                Mathf.Max(0f, memorialCardSettleDuration + controlsRevealDelay), controlsFadeDuration));
 
             elapsed = 0f;
             Quaternion startRotation = cardTransform.rotation;
@@ -929,13 +958,13 @@ namespace UI
                 cameraShake.Shake(CameraShake.ShakePreset.Medium);
         }
 
-        private IEnumerator RevealCardDescription(TMP_Text description)
+        private IEnumerator RevealCardDescriptionAfterDelay(TMP_Text description, float delay)
         {
             if (description == null)
                 yield break;
 
-            if (descriptionRevealDelay > 0f)
-                yield return new WaitForSeconds(descriptionRevealDelay);
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
 
             description.maxVisibleCharacters = 0;
             float elapsed = 0f;
@@ -1447,6 +1476,8 @@ namespace UI
                 gameOverTextColor,
                 gameOverButtonFontSize
             );
+            AttachButtonFlicker(_gameOverExitButton, exitButtonFlicker);
+            AttachButtonFlicker(_gameOverRestartButton, restartButtonFlicker);
             PositionButton(
                 _gameOverExitButton.GetComponent<RectTransform>(),
                 gameOverButtonsAnchor,
@@ -1479,15 +1510,36 @@ namespace UI
 
         }
 
-        private IEnumerator RevealGameOverControls()
+        private IEnumerator RevealGameOverButton(Button button, float delay, float fadeDuration)
         {
-            if (controlsRevealDelay > 0f)
-                yield return new WaitForSeconds(controlsRevealDelay);
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
 
-            if (_gameOverExitButton != null)
-                _gameOverExitButton.gameObject.SetActive(true);
-            if (_gameOverRestartButton != null)
-                _gameOverRestartButton.gameObject.SetActive(true);
+            CanvasGroup group = PrepareButtonFade(button);
+            if (group == null)
+                yield break;
+
+            yield return FadeCanvasGroup(group, 1f, fadeDuration);
+            if (group != null)
+            {
+                group.interactable = true;
+                group.blocksRaycasts = true;
+            }
+        }
+
+        private static CanvasGroup PrepareButtonFade(Button button)
+        {
+            if (button == null)
+                return null;
+
+            CanvasGroup group = button.GetComponent<CanvasGroup>();
+            if (group == null)
+                group = button.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+            button.gameObject.SetActive(true);
+            return group;
         }
 
         private static TMP_Text CreateLabel(
@@ -1535,6 +1587,15 @@ namespace UI
             labelRect.offsetMin = new Vector2(12f, 4f);
             labelRect.offsetMax = new Vector2(-12f, -4f);
             return button;
+        }
+
+        private static void AttachButtonFlicker(Button button, ButtonFlickerSettings settings)
+        {
+            if (button == null)
+                return;
+
+            button.gameObject.AddComponent<ButtonColorFlicker>()
+                .Initialize(button.targetGraphic as Image, settings);
         }
 
         private static void PositionButton(

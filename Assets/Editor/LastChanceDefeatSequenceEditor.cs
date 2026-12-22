@@ -9,7 +9,7 @@ namespace GameEditor
     {
         public override void OnInspectorGUI()
         {
-            DrawDefaultInspector();
+            DrawMarkedProperties();
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Temporary Sequence Debug", EditorStyles.boldLabel);
@@ -41,6 +41,35 @@ namespace GameEditor
                     MessageType.Info
                 );
             }
+        }
+
+        private void DrawMarkedProperties()
+        {
+            serializedObject.Update();
+            SerializedProperty property = serializedObject.GetIterator();
+            bool enterChildren = true;
+            while (property.NextVisible(enterChildren))
+            {
+                enterChildren = false;
+                string label = property.name switch
+                {
+                    "playerHealthFadeDelay" => "* Player Health Fade Start Time",
+                    "descriptionRevealDelay" => "* Description Delay After Arrival",
+                    "controlsRevealDelay" => "* Restart Button Delay After Arrival",
+                    "controlsFadeDuration" => "* Restart Button Fade Duration",
+                    "exitButtonRevealDelay" => "* Exit Button Reveal Delay",
+                    "exitButtonFadeDuration" => "* Exit Button Fade Duration",
+                    _ => null
+                };
+                using (new EditorGUI.DisabledScope(property.propertyPath == "m_Script"))
+                {
+                    if (label == null)
+                        EditorGUILayout.PropertyField(property, true);
+                    else
+                        EditorGUILayout.PropertyField(property, new GUIContent(label, property.tooltip), true);
+                }
+            }
+            serializedObject.ApplyModifiedProperties();
         }
     }
 }
