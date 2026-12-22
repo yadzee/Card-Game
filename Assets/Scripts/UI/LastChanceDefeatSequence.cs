@@ -831,17 +831,10 @@ namespace UI
 
             Vector3 targetMemorialScale = flightScale * memorialCardScaleMultiplier;
             Vector3 impactPosition = card.transform.position;
-            Vector3 overshootPosition = impactPosition + cameraToUse.transform.forward * postImpactOvershootDistance;
-            Vector3 overshootScale = captureScale * postImpactDepthScale;
-            float entryTurn = Mathf.DeltaAngle(0f, cardScreenEntryRotation.z);
-            float depthRotation = -Mathf.Sign(entryTurn == 0f ? 1f : entryTurn) * postImpactRotationDegrees;
-            yield return StartCoroutine(TravelPastImpactAndSettle(
+            yield return StartCoroutine(SettleAfterImpact(
                 card.transform,
                 impactPosition,
                 captureScale,
-                overshootPosition,
-                overshootScale,
-                depthRotation,
                 memorialPosition,
                 targetMemorialScale,
                 new Vector3(0f, 0f, memorialCardRotationZ),
@@ -864,13 +857,10 @@ namespace UI
                 yield return _restartButtonReveal;
         }
 
-        private IEnumerator TravelPastImpactAndSettle(
+        private IEnumerator SettleAfterImpact(
             Transform cardTransform,
             Vector3 impactPosition,
             Vector3 impactScale,
-            Vector3 overshootPosition,
-            Vector3 overshootScale,
-            float depthRotation,
             Vector3 memorialPosition,
             Vector3 memorialScale,
             Vector3 memorialRotation,
@@ -881,27 +871,14 @@ namespace UI
                 yield break;
 
             cardTransform.DOKill();
-            float elapsed = 0f;
-            while (elapsed < postImpactOvershootDuration)
-            {
-                if (cardTransform == null)
-                    yield break;
+            // Keep the existing cue timings while holding the card at the collision point.
+            float impactHoldDuration = Mathf.Max(0f, postImpactOvershootDuration)
+                + Mathf.Max(0f, postImpactStopDuration);
+            if (impactHoldDuration > 0f)
+                yield return new WaitForSeconds(impactHoldDuration);
 
-                elapsed += Time.deltaTime;
-                float progress = Mathf.Clamp01(elapsed / postImpactOvershootDuration);
-                float easedProgress = EvaluateMotionCurve(
-                    cardDepthMotionCurve, progress, 1f - Mathf.Pow(1f - progress, 3f));
-                cardTransform.position = Vector3.Lerp(impactPosition, overshootPosition, easedProgress);
-                cardTransform.localScale = Vector3.Lerp(impactScale, overshootScale, easedProgress);
-                cardTransform.rotation = Quaternion.Euler(0f, 0f, depthRotation * easedProgress);
-                yield return null;
-            }
-
-            cardTransform.position = overshootPosition;
-            cardTransform.localScale = overshootScale;
-            cardTransform.rotation = Quaternion.Euler(0f, 0f, depthRotation);
-            if (postImpactStopDuration > 0f)
-                yield return new WaitForSeconds(postImpactStopDuration);
+            if (cardTransform == null)
+                yield break;
 
             if (arrivalShake != null)
                 StartCoroutine(ShakeAtArrival(cardTransform, arrivalShake));
@@ -917,7 +894,7 @@ namespace UI
             _restartButtonReveal = StartCoroutine(RevealGameOverButton(_gameOverRestartButton,
                 Mathf.Max(0f, memorialCardSettleDuration + controlsRevealDelay), controlsFadeDuration));
 
-            elapsed = 0f;
+            float elapsed = 0f;
             Quaternion startRotation = cardTransform.rotation;
             while (elapsed < memorialCardSettleDuration)
             {
@@ -930,8 +907,8 @@ namespace UI
                     ? 4f * progress * progress * progress
                     : 1f - Mathf.Pow(-2f * progress + 2f, 3f) * 0.5f;
                 float easedProgress = EvaluateMotionCurve(cardFinalMotionCurve, progress, defaultProgress);
-                cardTransform.position = Vector3.Lerp(overshootPosition, memorialPosition, easedProgress);
-                cardTransform.localScale = Vector3.Lerp(overshootScale, memorialScale, easedProgress);
+                cardTransform.position = Vector3.Lerp(impactPosition, memorialPosition, easedProgress);
+                cardTransform.localScale = Vector3.Lerp(impactScale, memorialScale, easedProgress);
                 cardTransform.rotation = Quaternion.Slerp(startRotation, Quaternion.Euler(memorialRotation), easedProgress);
                 yield return null;
             }

@@ -4104,7 +4104,7 @@ MonoBehaviour:
   cardTitle: "\u041F\u0420\u0418\u041A\u0423\u0420\u0418\u041B"
   cardDescription: "\u041F\u0443\u0442\u044C \u0433\u0435\u0440\u043E\u044F \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D"
   cardEnergy: 3
-  shakeOnCardCapture: 0
+  shakeOnCardCapture: 1
   cardScreenEntryDuration: 0.6
   cardScreenEntryViewportPosition: {x: 0.5, y: 0.53}
   cardScreenEntryScaleMultiplier: 6
@@ -4221,7 +4221,7 @@ MonoBehaviour:
   titleRevealDelay: 0
   titleRevealDuration: 0.18
   descriptionRevealDelay: 0.85
-  descriptionCharactersPerSecond: 8
+  descriptionCharactersPerSecond: 9
   cardPauseAtCenter: 1
   cardFlightDuration: 0.8
   cardFlightArcHeight: 1.7
