@@ -67,7 +67,6 @@ namespace UI
 
         private Vector3 _initialScale;
         private Color _initialTextColor;
-        private Vector3 _initialIconPosition;
         private Vector2 _initialAnchoredIconPosition;
         private CanvasGroup _introCanvasGroup;
         private Vector2 _introTargetPosition;
@@ -97,7 +96,6 @@ namespace UI
             }
 
             _initialScale = energyIcon.transform.localScale;
-            _initialIconPosition = energyIcon.transform.localPosition;
             _initialAnchoredIconPosition = energyIcon.rectTransform.anchoredPosition;
             _initialTextColor = energyText.color;
             _introCanvasGroup = energyIcon.GetComponent<CanvasGroup>();
@@ -502,7 +500,7 @@ namespace UI
             if (energyIcon != null)
             {
                 energyIcon.transform.localScale = _initialScale;
-                energyIcon.transform.localPosition = _initialIconPosition;
+                energyIcon.rectTransform.anchoredPosition = _initialAnchoredIconPosition;
             }
 
             if (energyText != null)
@@ -561,9 +559,9 @@ namespace UI
 
                 float intensity = 1f - progress;
 
-                energyIcon.transform.localPosition =
-                    _initialIconPosition +
-                    Vector3.right * oscillation * wiggleDistance * intensity;
+                energyIcon.rectTransform.anchoredPosition =
+                    _initialAnchoredIconPosition +
+                    Vector2.right * oscillation * wiggleDistance * intensity;
 
                 float colorProgress = Mathf.InverseLerp(0.65f, 1f, progress);
 

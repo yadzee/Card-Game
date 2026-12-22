@@ -4,7 +4,7 @@ namespace Gameplay.Characters
     {
         public override int CalculateAttackDamage()
         {
-            return 30; // Temporary damage for testing.
+            return DefaultDamage + 3;
         }
     }
 }

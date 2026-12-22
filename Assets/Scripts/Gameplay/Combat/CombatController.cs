@@ -28,7 +28,8 @@ namespace Gameplay.Combat
         [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
         [SerializeField] private CombatIntroSequence combatIntroSequence;
-        [SerializeField] private LastChanceDefeatSequence lastChanceDefeatSequence;
+        [UnityEngine.Serialization.FormerlySerializedAs("lastChanceDefeatSequence")]
+        [SerializeField] private GameOverSequence gameOverSequence;
         [SerializeField] private RewardController rewardController;
         [SerializeField] private EnemyAnimationController enemyAnimationController;
         [SerializeField] private PlayerAnimationController playerAnimationController;
@@ -493,13 +494,13 @@ namespace Gameplay.Combat
             _combatState = CombatState.Defeat;
             Debug.Log("COMBAT: Player died");
 
-            if (lastChanceDefeatSequence != null)
-                StartCoroutine(lastChanceDefeatSequence.Play());
+            if (gameOverSequence != null)
+                StartCoroutine(gameOverSequence.Play(CompleteDefeatSequence));
             else
                 CompleteDefeatSequence();
         }
 
-        public void CompleteDefeatSequence()
+        private void CompleteDefeatSequence()
         {
             if (_combatEndNotified)
                 return;
