@@ -6,23 +6,31 @@ namespace Gameplay.Relics
 {
     public class RumCup : MonoBehaviour
     {
-        [SerializeField] private int triggerThreshold = 6;
+        [SerializeField, Min(1)] private int triggerThreshold = 6;
+        public enum Change { Charged, Activated, Spent, Expired }
+        public event System.Action<Change> Changed;
+        public int Threshold => triggerThreshold;
+        public int Charges => IsActive ? triggerThreshold : _playedCards;
         private int _playedCards;
         private RumCupState _currentRumCupState;
         private CardEffect _chosenEffect;
-        private const float EffectMultiplier = 2f;
+        public const float EffectMultiplier = 2f;
 
-        public bool IsActive => _currentRumCupState != RumCupState.Inactive;
+        public bool IsActive => _currentRumCupState == RumCupState.WaitingForCard;
 
         public void RegisterCardPlayed()
         {
-            if (_currentRumCupState != RumCupState.Inactive)
+            if (IsActive)
                 return;
 
+            bool spent = _currentRumCupState == RumCupState.Spending;
+            _currentRumCupState = RumCupState.Inactive;
             _playedCards++;
 
             if (_playedCards >= triggerThreshold)
                 ActivateRumCupRelic();
+            else
+                Changed?.Invoke(spent ? Change.Spent : Change.Charged);
         }
 
         private void ActivateRumCupRelic()
@@ -30,34 +38,35 @@ namespace Gameplay.Relics
             _playedCards = 0;
             _currentRumCupState = RumCupState.WaitingForCard;
 
-            Debug.Log("Activating RumCupRelic");
+            Changed?.Invoke(Change.Activated);
         }
 
-        public bool IsEffectSuitable(CardEffect effect)
+        public static bool IsEffectSuitable(CardEffect effect)
         {
-            if (_currentRumCupState != RumCupState.WaitingForCard)
-                return false;
-
             return effect is DamageEffect || effect is BlockEffect;
+        }
+
+        public static CardEffect FirstSuitableEffect(Card card)
+        {
+            if (card == null)
+                return null;
+
+            foreach (var effect in card.CardEffects)
+                if (IsEffectSuitable(effect))
+                    return effect;
+            return null;
         }
 
         public CardEffect ChooseCard(Card card)
         {
-            if (_currentRumCupState != RumCupState.WaitingForCard)
-                return null;
-
-            foreach (var effect in card.CardEffects)
+            if (!IsActive) return null;
+            var effect = FirstSuitableEffect(card);
+            if (effect != null)
             {
-                bool isSuitable = IsEffectSuitable(effect);
-                if (isSuitable)
-                {
-                    _chosenEffect = effect;
-                    _currentRumCupState = RumCupState.Inactive;
-                    return effect;
-                }
+                _chosenEffect = effect;
+                _currentRumCupState = RumCupState.Spending;
             }
-
-            return null;
+            return effect;
         }
 
         public float GetEffectMultiplier(CardEffect effect)
@@ -75,15 +84,16 @@ namespace Gameplay.Relics
 
         public void ResetAfterTurn()
         {
-            if (_currentRumCupState == RumCupState.WaitingForCard)
-                _currentRumCupState = RumCupState.Inactive;
-            Debug.Log($"RumCup state after turn: {_currentRumCupState}");
+            if (!IsActive) return;
+            _currentRumCupState = RumCupState.Inactive;
+            Changed?.Invoke(Change.Expired);
         }
 
         private enum RumCupState
         {
             Inactive,
-            WaitingForCard
+            WaitingForCard,
+            Spending
         }
     }
 }

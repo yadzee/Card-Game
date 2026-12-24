@@ -23,7 +23,8 @@ namespace UI
             public GameObject Root;
             public SortingGroup SortingGroup;
             public UiCardLink CardLink;
-            public SpriteRenderer[] Sprites;
+            public List<SpriteRenderer> Sprites;
+            public List<Transform> Transforms;
             public Color[] SpriteColors;
             public TMP_Text[] Texts;
             public Color[] TextColors;
@@ -66,13 +67,15 @@ namespace UI
 
             SortingGroup sourceSortingGroup = GetComponent<SortingGroup>();
             Vector3 trailDirection = Quaternion.Euler(0f, 0f, echoTrailAngle) * Vector3.down;
+            var sprites = CardVisuals<SpriteRenderer>(sourceLink);
+            var transforms = CardVisuals<Transform>(sourceLink);
 
             for (int i = 0; i < echoes.Count; i++)
             {
                 Echo echo = echoes[i];
                 echo.FadeTween?.Kill();
 
-                if (!SyncVisuals(gameObject, sourceLink.Card, echo))
+                if (!SyncVisuals(gameObject, sourceLink.Card, echo, sprites, transforms))
                     continue;
 
                 int distanceRank = activeEchoCount - i;
@@ -165,16 +168,18 @@ namespace UI
                 echoRoot.transform.localRotation = Quaternion.identity;
                 echoRoot.transform.localScale = sourceLink.transform.localScale;
 
+                var link = echoRoot.GetComponent<UiCardLink>();
                 var echo = new Echo
                 {
                     Root = echoRoot,
                     SortingGroup = echoRoot.GetComponent<SortingGroup>(),
-                    CardLink = echoRoot.GetComponent<UiCardLink>(),
-                    Sprites = echoRoot.GetComponentsInChildren<SpriteRenderer>(true),
+                    CardLink = link,
+                    Sprites = CardVisuals<SpriteRenderer>(link),
+                    Transforms = CardVisuals<Transform>(link),
                     Texts = echoRoot.GetComponentsInChildren<TMP_Text>(true)
                 };
 
-                echo.SpriteColors = new Color[echo.Sprites.Length];
+                echo.SpriteColors = new Color[echo.Sprites.Count];
                 echo.TextColors = new Color[echo.Texts.Length];
                 echoes.Add(echo);
             }
@@ -228,18 +233,28 @@ namespace UI
                 collider.enabled = false;
         }
 
-        private static bool SyncVisuals(GameObject source, Card card, Echo echo)
+        // The number of hand-only icons can differ between a card and a pooled echo.
+        private static List<T> CardVisuals<T>(UiCardLink link) where T : Component
+        {
+            var parts = new List<T>();
+            link.GetComponentsInChildren(true, parts);
+            if (link.RelicIcons != null)
+                parts.RemoveAll(part => part.transform.IsChildOf(link.RelicIcons));
+            return parts;
+        }
+
+        private static bool SyncVisuals(GameObject source, Card card, Echo echo,
+            List<SpriteRenderer> sourceSprites, List<Transform> sourceTransforms)
         {
             if (echo.Root == null || echo.CardLink == null)
                 return false;
 
             echo.CardLink.Initialize(card);
 
-            SpriteRenderer[] sourceSprites = source.GetComponentsInChildren<SpriteRenderer>(true);
-            if (sourceSprites.Length != echo.Sprites.Length)
+            if (sourceSprites.Count != echo.Sprites.Count)
                 return false;
 
-            for (int i = 0; i < sourceSprites.Length; i++)
+            for (int i = 0; i < sourceSprites.Count; i++)
             {
                 SpriteRenderer from = sourceSprites[i];
                 SpriteRenderer to = echo.Sprites[i];
@@ -269,7 +284,9 @@ namespace UI
                 if (sourceTexts[i] == null || echo.Texts[i] == null)
                     continue;
 
-                echo.Texts[i].text = sourceTexts[i].text;
+                // Initialize already supplied the base description, without hand-only bonuses.
+                if (echo.Texts[i] != echo.CardLink.DescriptionText)
+                    echo.Texts[i].text = sourceTexts[i].text;
                 echo.Texts[i].color = sourceTexts[i].color;
                 echo.Texts[i].font = sourceTexts[i].font;
                 echo.Texts[i].fontSharedMaterial = sourceTexts[i].fontSharedMaterial;
@@ -280,11 +297,10 @@ namespace UI
                 echo.TextColors[i] = sourceTexts[i].color;
             }
 
-            Transform[] sourceTransforms = source.GetComponentsInChildren<Transform>(true);
-            Transform[] echoTransforms = echo.Root.GetComponentsInChildren<Transform>(true);
-            if (sourceTransforms.Length == echoTransforms.Length)
+            var echoTransforms = echo.Transforms;
+            if (sourceTransforms.Count == echoTransforms.Count)
             {
-                for (int i = 1; i < sourceTransforms.Length; i++)
+                for (int i = 1; i < sourceTransforms.Count; i++)
                 {
                     echoTransforms[i].localPosition = sourceTransforms[i].localPosition;
                     echoTransforms[i].localRotation = sourceTransforms[i].localRotation;
@@ -299,7 +315,7 @@ namespace UI
 
         private static void SetOpacity(Echo echo, float opacity)
         {
-            for (int i = 0; i < echo.Sprites.Length; i++)
+            for (int i = 0; i < echo.Sprites.Count; i++)
             {
                 if (echo.Sprites[i] == null)
                     continue;

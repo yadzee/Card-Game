@@ -45,6 +45,9 @@ namespace UI
 
         private Coroutine _animationCoroutine;
 
+        public Color GetColor(DamageNumberType type) =>
+            type == DamageNumberType.Health ? healthDamageColor : blockDamageColor;
+
         public void Play(int amount, DamageNumberType type, Vector2 direction)
         {
             if (_animationCoroutine != null)
@@ -54,9 +57,7 @@ namespace UI
 
             bool isHealthDamage = type == DamageNumberType.Health;
 
-            damageText.color = isHealthDamage
-                ? healthDamageColor
-                : blockDamageColor;
+            damageText.color = GetColor(type);
 
             canvasGroup.alpha = 1f;
 

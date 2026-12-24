@@ -7,6 +7,7 @@ namespace Gameplay.Cards.Effects
     public class BlockEffect : CardEffect
     {
         [SerializeField] private int block;
+        public int Amount(float multiplier = 1f) => Mathf.FloorToInt(block * multiplier);
 
         public override void Execute(Player player, Enemy enemy)
         {
@@ -15,7 +16,7 @@ namespace Gameplay.Cards.Effects
 
         public void ExecuteMultiplier(Player player, Enemy enemy, float multiplier)
         {
-            player.GainBlock(Mathf.FloorToInt(block * multiplier));
+            player.GainBlock(Amount(multiplier));
         }
     }
 }

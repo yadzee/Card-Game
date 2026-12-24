@@ -19,6 +19,11 @@ namespace Gameplay.Deck
         public CardData strikeCardData;
         public CardData defenceCardData;
         public CardData bashCardData;
+#if UNITY_EDITOR
+        [Header("Play Mode testing")]
+        [SerializeField, Tooltip("В редакторе заменить один Удар на Пилу при запуске боя. На сборку не влияет.")]
+        private bool includeBashInTestHand;
+#endif
         
         public IReadOnlyList<Card> DrawPile => _drawPile;
         public IReadOnlyList<Card> DiscardPile => _discardPile;
@@ -40,6 +45,10 @@ namespace Gameplay.Deck
                 _drawPile.Add(new Card(defenceCardData));
             }
 
+#if UNITY_EDITOR
+            if (includeBashInTestHand && bashCardData != null)
+                _drawPile[0] = new Card(bashCardData);
+#endif
             Shuffle(_drawPile);
         }
 

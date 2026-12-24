@@ -28,6 +28,7 @@ namespace Gameplay.Combat
         [SerializeField] private EnergyUI energyUI;
         [SerializeField] private TurnNotificationUI turnNotificationUI;
         [SerializeField] private CombatIntroSequence combatIntroSequence;
+        [SerializeField] private RelicBarAnimation relicBarAnimation;
         [UnityEngine.Serialization.FormerlySerializedAs("lastChanceDefeatSequence")]
         [SerializeField] private GameOverSequence gameOverSequence;
         [SerializeField] private RewardController rewardController;
@@ -111,6 +112,7 @@ namespace Gameplay.Combat
 
         private IEnumerator BeginCombat()
         {
+            relicBarAnimation?.BeginIntro(playerHandUI);
             if (combatIntroSequence != null)
             {
                 Coroutine introSequence = StartCoroutine(combatIntroSequence.Play());
@@ -492,6 +494,7 @@ namespace Gameplay.Combat
                 return;
 
             _combatState = CombatState.Defeat;
+            relicBarAnimation?.BeginDefeat();
             Debug.Log("COMBAT: Player died");
 
             if (gameOverSequence != null)

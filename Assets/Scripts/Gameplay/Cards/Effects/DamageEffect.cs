@@ -7,6 +7,7 @@ namespace Gameplay.Cards.Effects
     public class DamageEffect : CardEffect
     {
         [SerializeField] private int damage;
+        public int Amount(float multiplier = 1f) => Mathf.FloorToInt(damage * multiplier);
 
         public override void Execute(Player player, Enemy enemy)
         {
@@ -16,7 +17,7 @@ namespace Gameplay.Cards.Effects
         public void ExecuteMultiplier(Player player, Enemy enemy, float multiplier)
         {
             enemy.TakeDamage(
-                Mathf.FloorToInt(damage * multiplier),
+                Amount(multiplier),
                 player.transform
             );
         }
